@@ -21,15 +21,13 @@ export const MENU: SeccionMenu[] = [
         etiqueta: "Prospectos",
         icono: "prospectos",
         permisos: ["prospectos.ver_propios", "prospectos.ver_grupo", "prospectos.ver_todos"],
-        pronto: true,
       },
-      { href: "/clientes", etiqueta: "Clientes", icono: "clientes", permisos: ["clientes.ver"], pronto: true },
+      { href: "/clientes", etiqueta: "Clientes", icono: "clientes", permisos: ["clientes.ver"] },
       {
         href: "/ordenes",
         etiqueta: "Órdenes de venta",
         icono: "ordenes",
         permisos: ["ordenes.ver_propias", "ordenes.ver_grupo", "ordenes.ver_todas"],
-        pronto: true,
       },
       {
         href: "/comisiones",
@@ -44,7 +42,7 @@ export const MENU: SeccionMenu[] = [
     titulo: "Operación",
     items: [
       { href: "/logistica", etiqueta: "Logística", icono: "logistica", permisos: ["logistica.ver"], pronto: true },
-      { href: "/productos", etiqueta: "Productos e inventario", icono: "productos", permisos: ["productos.ver"], pronto: true },
+      { href: "/productos", etiqueta: "Productos e inventario", icono: "productos", permisos: ["productos.ver"] },
     ],
   },
   {

@@ -1,6 +1,6 @@
 {
   "name": "ordenex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "crear-admin": "node --env-file=.env.local scripts/crear-admin.mjs",
-    "sembrar-demo": "node --env-file=.env.local scripts/sembrar-demo.mjs"
+    "sembrar-demo": "node --env-file=.env.local scripts/sembrar-demo.mjs",
+    "sembrar-comercial": "node --env-file=.env.local scripts/sembrar-comercial.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

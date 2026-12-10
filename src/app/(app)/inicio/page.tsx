@@ -110,8 +110,8 @@ export default async function Inicio() {
           <ol className="space-y-3 text-sm">
             {[
               ["Fase 1", "Seguridad, usuarios, roles y permisos, grupos y marca de la empresa", "Disponible", "exito"],
-              ["Fase 2", "Productos e inventario, prospectos, clientes y órdenes de venta con varios productos", "En construcción", "primario"],
-              ["Fase 3", "Logística (alistar, despachar, entregar), descuentos con aprobación, comisiones y KPIs", "Planeada", "neutro"],
+              ["Fase 2", "Productos e inventario, prospectos con historial, clientes y órdenes de venta con varios productos", "Disponible", "exito"],
+              ["Fase 3", "Logística (alistar, despachar, entregar), campañas de descuento, comisiones y KPIs", "En construcción", "primario"],
               ["Fase 4", "Pipeline CI/CD, versión v1.0.0 y documentación de despliegue", "Planeada", "neutro"],
             ].map(([fase, texto, estado, tono]) => (
               <li key={fase} className="flex items-start gap-3 rounded-lg border border-borde bg-superficie-2 px-4 py-3">

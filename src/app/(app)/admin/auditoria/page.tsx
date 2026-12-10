@@ -23,6 +23,12 @@ const ACCIONES: Record<string, { texto: string; tono: "neutro" | "primario" | "e
   crear_grupo: { texto: "Crear grupo", tono: "exito" },
   editar_grupo: { texto: "Editar grupo", tono: "primario" },
   configurar_empresa: { texto: "Configurar empresa", tono: "primario" },
+  crear_producto: { texto: "Crear producto", tono: "exito" },
+  editar_producto: { texto: "Editar producto", tono: "primario" },
+  crear_orden: { texto: "Crear orden", tono: "exito" },
+  aprobar_descuento: { texto: "Aprobar descuento", tono: "violeta" },
+  rechazar_descuento: { texto: "Rechazar descuento", tono: "peligro" },
+  cancelar_orden: { texto: "Cancelar orden", tono: "peligro" },
 };
 
 export default async function Auditoria({ searchParams }: PageProps<"/admin/auditoria">) {
