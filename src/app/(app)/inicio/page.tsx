@@ -3,6 +3,9 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, Users, UsersRound, UserCheck } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { pesos } from "@/lib/formato";
+import { rangos } from "@/lib/periodos";
+import { cargarReporte } from "@/lib/reportes";
 import { Encabezado, Etiqueta, Tarjeta, TonoRol } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Inicio" };
@@ -24,13 +27,20 @@ export default async function Inicio() {
   const supabase = await crearClienteServidor();
   const puedeVerUsuarios = tiene(sesion, "usuarios.ver");
 
-  const [usuarios, grupos, miGrupo] = await Promise.all([
+  const veReportes = tiene(sesion, "reportes.propios", "reportes.grupo", "reportes.global");
+  const mes = rangos()[0];
+  const [usuarios, grupos, miGrupo, reporte, cola] = await Promise.all([
     puedeVerUsuarios ? supabase.from("perfiles").select("activo, roles(codigo)") : Promise.resolve({ data: null }),
     supabase.from("grupos").select("id, nombre, coordinador_id, activo"),
     sesion.grupoId
       ? supabase.from("grupos").select("nombre").eq("id", sesion.grupoId).maybeSingle()
       : Promise.resolve({ data: null }),
+    veReportes ? cargarReporte(sesion, { desde: mes.desde, hasta: mes.hasta }) : Promise.resolve(null),
+    tiene(sesion, "logistica.ver")
+      ? supabase.from("ordenes").select("estado").in("estado", ["confirmada", "en_preparacion", "despachada"])
+      : Promise.resolve({ data: null }),
   ]);
+  const enCola = (e: string) => (cola.data ?? []).filter((o) => o.estado === e).length;
 
   const lista = (usuarios.data ?? []) as unknown as { activo: boolean; roles: { codigo: string } }[];
   const activos = lista.filter((u) => u.activo);
@@ -52,6 +62,52 @@ export default async function Inicio() {
         titulo={`${saludo()}, ${sesion.nombre.split(" ")[0]}`}
         descripcion={DESCRIPCION_ROL[sesion.rol.codigo] ?? "Bienvenido a Ordenex."}
       />
+
+      {reporte && (
+        <section className="mb-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-texto-suave">Este mes</h2>
+            <Link href="/reportes" className="inline-flex items-center gap-1 text-sm text-primario-claro hover:underline">
+              Ver reportes <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              { t: "Ventas", v: pesos(reporte.kpis.ventas), d: `${reporte.kpis.ordenes} orden(es)` },
+              { t: "Ticket promedio", v: pesos(reporte.kpis.ticket), d: "por orden" },
+              {
+                t: "Meta del mes",
+                v: reporte.metas.length && reporte.metas.some((m) => m.meta > 0)
+                  ? `${((reporte.metas.reduce((s, m) => s + m.vendido, 0) / reporte.metas.reduce((s, m) => s + m.meta, 0)) * 100).toFixed(0)}%`
+                  : "—",
+                d: reporte.metas.map((m) => m.nombre).join(", ") || "sin grupo",
+              },
+              { t: "Comisiones causadas", v: pesos(reporte.kpis.comisiones), d: `${reporte.kpis.pendientes} orden(es) por aprobar` },
+            ].map((x) => (
+              <div key={x.t} className="rounded-xl border border-borde bg-superficie p-5">
+                <p className="text-sm text-texto-suave">{x.t}</p>
+                <p className="mt-2 text-2xl font-semibold tabular-nums">{x.v}</p>
+                <p className="mt-1 truncate text-xs text-texto-tenue">{x.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {cola.data && (
+        <section className="mb-6 grid gap-4 sm:grid-cols-3">
+          {[
+            { t: "Por alistar", k: "confirmada" },
+            { t: "En alistamiento", k: "en_preparacion" },
+            { t: "En camino", k: "despachada" },
+          ].map((x) => (
+            <Link key={x.k} href={`/logistica?cola=${x.k}`} className="rounded-xl border border-borde bg-superficie p-5 hover:border-borde-fuerte">
+              <p className="text-sm text-texto-suave">{x.t}</p>
+              <p className="mt-2 text-3xl font-semibold tabular-nums">{enCola(x.k)}</p>
+            </Link>
+          ))}
+        </section>
+      )}
 
       {indicadores.length > 0 && (
         <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -111,8 +167,8 @@ export default async function Inicio() {
             {[
               ["Fase 1", "Seguridad, usuarios, roles y permisos, grupos y marca de la empresa", "Disponible", "exito"],
               ["Fase 2", "Productos e inventario, prospectos con historial, clientes y órdenes de venta con varios productos", "Disponible", "exito"],
-              ["Fase 3", "Logística (alistar, despachar, entregar), campañas de descuento, comisiones y KPIs", "En construcción", "primario"],
-              ["Fase 4", "Pipeline CI/CD, versión v1.0.0 y documentación de despliegue", "Planeada", "neutro"],
+              ["Fase 3", "Logística (alistar, despachar, entregar), campañas de descuento, comisiones, KPIs y reportes", "Disponible", "exito"],
+              ["Fase 4", "Pipeline CI/CD, versión v1.0.0 y documentación de despliegue", "En construcción", "primario"],
             ].map(([fase, texto, estado, tono]) => (
               <li key={fase} className="flex items-start gap-3 rounded-lg border border-borde bg-superficie-2 px-4 py-3">
                 <span className="w-14 shrink-0 font-semibold text-texto-suave">{fase}</span>

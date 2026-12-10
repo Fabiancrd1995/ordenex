@@ -7,7 +7,7 @@ import { Aviso, AreaTexto, Boton, Campo, Entrada, Selector, cx } from "@/compone
 import { pesos } from "@/lib/formato";
 import { crearOrden } from "../acciones";
 
-export type ProductoVenta = { id: string; sku: string; nombre: string; tipo: string; precio: number; stock: number; categoria: string | null };
+export type ProductoVenta = { id: string; sku: string; nombre: string; tipo: string; precio: number; stock: number; categoria: string | null; campana: { nombre: string; pct: number } | null };
 type Linea = { clave: number; producto_id: string; cantidad: number; descuento_pct: number };
 
 export function EditorOrden({
@@ -43,7 +43,7 @@ export function EditorOrden({
     const bruto = (p?.precio ?? 0) * (l.cantidad || 0);
     const neto = Math.round(bruto * (1 - (l.descuento_pct || 0) / 100) * 100) / 100;
     const sinStock = p?.tipo === "bien" && l.cantidad > p.stock;
-    return { ...l, p, bruto, neto, sinStock, excede: l.descuento_pct > tope };
+    return { ...l, p, bruto, neto, sinStock, excede: l.descuento_pct > Math.max(tope, p?.campana?.pct ?? 0) };
   });
   const subtotal = calc.reduce((s, l) => s + l.bruto, 0);
   const total = calc.reduce((s, l) => s + l.neto, 0);
@@ -93,7 +93,16 @@ export function EditorOrden({
                     ))}
                   </Selector>
                   {l.sinStock && <p className="mt-1 text-xs text-peligro">Solo hay {l.p?.stock} en stock.</p>}
-                  {l.excede && <p className="mt-1 text-xs text-alerta">Supera tu tope de {tope}%: requerirá aprobación.</p>}
+                  {l.p?.campana && !l.excede && (
+                    <p className="mt-1 text-xs text-exito">
+                      Campaña «{l.p.campana.nombre}»: hasta {l.p.campana.pct}% sin aprobación.
+                    </p>
+                  )}
+                  {l.excede && (
+                    <p className="mt-1 text-xs text-alerta">
+                      Supera tu tope de {Math.max(tope, l.p?.campana?.pct ?? 0)}%: requerirá aprobación.
+                    </p>
+                  )}
                 </td>
                 <td className="px-3 py-2.5">
                   <Entrada
@@ -169,7 +178,7 @@ export function EditorOrden({
           </div>
           {excede ? (
             <p className="flex gap-2 text-xs text-alerta">
-              <AlertTriangle className="h-4 w-4 shrink-0" /> Hay descuentos por encima de tu tope ({tope}%). La orden quedará pendiente hasta que tu coordinador la apruebe.
+              <AlertTriangle className="h-4 w-4 shrink-0" /> Hay descuentos por encima de tu tope ({tope}%) o de la campaña vigente. La orden quedará pendiente hasta que tu coordinador la apruebe.
             </p>
           ) : (
             <p className="flex gap-2 text-xs text-texto-tenue">

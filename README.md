@@ -19,7 +19,7 @@ Los permisos son granulares (`modulo.accion`) y cada rol es un paquete de permis
 
 - [x] **Fase 1** — Autenticación por usuario (sin correo), cambio obligatorio de clave temporal, usuarios, roles y permisos, grupos, configuración de la empresa (nombre, logo, eslogan) y auditoría.
 - [x] **Fase 2** — Productos e inventario (movimientos y stock mínimo), prospectos con historial de seguimiento, ficha del cliente con historial de órdenes, órdenes de venta con varios productos, descuento con aprobación cuando supera el tope del rol, cancelación con devolución de inventario y comprobante imprimible.
-- [ ] **Fase 3** — Logística, descuentos con aprobación, comisiones, panel de KPIs y reportes.
+- [x] **Fase 3** — Logística (alistar, despachar con transportadora y guía, entregar), topes de descuento por rol y campañas por grupo, comisiones causadas al entregar con liquidación, panel de KPIs (ventas, ticket, conversión, metas, tiempos de entrega) y reportes exportables a CSV.
 - [ ] **Fase 4** — Pipeline CI/CD y versión `v1.0.0`.
 
 ## Tecnologías
@@ -32,7 +32,7 @@ Requisitos: Node.js 22 o superior y un proyecto de Supabase.
 
 1. Instalar dependencias: `npm install`
 2. Copiar `.env.example` a `.env.local` y completar la URL y las claves del proyecto Supabase, `ADMIN_CLAVE` y `DEMO_CLAVE`.
-3. En Supabase → **SQL Editor**, ejecutar en orden: `supabase/schema.sql`, `supabase/002_comercial.sql` y `supabase/003_ajuste_rls.sql`.
+3. En Supabase → **SQL Editor**, ejecutar en orden: `supabase/schema.sql`, `supabase/002_comercial.sql`, `supabase/003_ajuste_rls.sql` y `supabase/004_fase3.sql`.
 4. En Supabase → **Authentication → Sign In / Providers**, desactivar *Allow new users to sign up* (solo el administrador crea cuentas).
 5. Crear el administrador: `npm run crear-admin`
 6. (Opcional) Cargar datos de demostración: `npm run sembrar-demo` y luego `npm run sembrar-comercial`

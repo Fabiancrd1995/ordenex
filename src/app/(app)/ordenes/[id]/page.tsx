@@ -6,6 +6,7 @@ import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos } from "@/lib/formato";
 import { Boton, Encabezado, Etiqueta, Tabla, Tarjeta, Td, Th } from "@/components/ui";
+import { PanelLogistica } from "../../logistica/panel";
 import { LineaTiempo, type Evento } from "@/components/linea-tiempo";
 import { PanelAprobacion, PanelCancelar } from "./acciones-orden";
 
@@ -20,7 +21,7 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
     .from("ordenes")
     .select(
       `id, numero, estado, subtotal, descuento_total, total, notas, direccion_envio, ciudad_envio, transportadora, guia, requiere_envio,
-       motivo_estado, creado_en, confirmada_en, despachada_en, entregada_en, cancelada_en, vendedor_id, prospecto_id,
+       motivo_estado, creado_en, confirmada_en, preparacion_en, recibido_por, nota_entrega, despachada_en, entregada_en, cancelada_en, vendedor_id, prospecto_id,
        clientes(id, nombre, tipo_documento, documento, telefono, correo),
        vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo),
        aprobador:perfiles!ordenes_aprobada_por_fkey(nombre_completo),
@@ -51,11 +52,18 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
     ["pendiente_aprobacion", "confirmada", "en_preparacion"].includes(o.estado) &&
     (tiene(sesion, "ordenes.cancelar") || (o.vendedor_id === sesion.id && ["pendiente_aprobacion", "confirmada"].includes(o.estado)));
 
+  const panelLogistico = tiene(sesion, "logistica.despachar")
+    ? "completo"
+    : !o.requiere_envio && o.vendedor_id === sesion.id && o.estado === "confirmada"
+      ? "entrega"
+      : null;
+
   const eventos: Evento[] = [
     { id: "c", titulo: "Orden creada", texto: vendedor ? `Por ${vendedor}` : null, fecha: o.creado_en, tono: "primario" as const },
     o.confirmada_en && { id: "f", titulo: "Confirmada", texto: aprobador ? `Descuento aprobado por ${aprobador}` : null, fecha: o.confirmada_en, tono: "primario" as const },
+    o.preparacion_en && { id: "p", titulo: "En alistamiento", fecha: o.preparacion_en, tono: "violeta" as const },
     o.despachada_en && { id: "d", titulo: "Despachada", texto: [o.transportadora, o.guia].filter(Boolean).join(" · ") || null, fecha: o.despachada_en, tono: "info" as const },
-    o.entregada_en && { id: "e", titulo: "Entregada", fecha: o.entregada_en, tono: "exito" as const },
+    o.entregada_en && { id: "e", titulo: "Entregada", texto: [o.recibido_por && `Recibió ${o.recibido_por}`, o.nota_entrega].filter(Boolean).join(" · ") || null, fecha: o.entregada_en, tono: "exito" as const },
     o.cancelada_en && { id: "x", titulo: "Cancelada", texto: o.motivo_estado, fecha: o.cancelada_en, tono: "neutro" as const },
   ]
     .filter(Boolean)
@@ -189,6 +197,11 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
           {puedeAprobar && (
             <Tarjeta titulo="Aprobación de descuento" descripcion="Revisa los descuentos de cada línea.">
               <PanelAprobacion id={o.id} />
+            </Tarjeta>
+          )}
+          {panelLogistico && ["confirmada", "en_preparacion", "despachada"].includes(o.estado) && (
+            <Tarjeta titulo="Logística" descripcion={o.requiere_envio ? "Alistamiento, despacho y entrega." : "Orden de servicios: márcala cuando se preste."}>
+              <PanelLogistica id={o.id} estado={o.estado} requiereEnvio={o.requiere_envio} soloEntrega={panelLogistico === "entrega"} />
             </Tarjeta>
           )}
           <Tarjeta titulo="Seguimiento">

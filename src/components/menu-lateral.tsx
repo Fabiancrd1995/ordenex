@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  Tags,
   BadgePercent,
   BarChart3,
   Boxes,
@@ -29,6 +30,7 @@ const ICONOS: Record<string, typeof Users> = {
   clientes: Contact,
   ordenes: ClipboardList,
   comisiones: BadgePercent,
+  descuentos: Tags,
   logistica: Truck,
   productos: Boxes,
   reportes: BarChart3,

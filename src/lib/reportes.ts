@@ -1,0 +1,176 @@
+import "server-only";
+import { crearClienteServidor } from "@/lib/supabase/server";
+import { tiene, type Sesion } from "@/lib/auth";
+import { ORIGENES } from "@/lib/formato";
+import { hoyLocal, inicioDia, sumarDias } from "@/lib/periodos";
+
+export const ESTADOS_VENTA = ["confirmada", "en_preparacion", "despachada", "entregada"];
+
+export type Filtro = { desde: string; hasta: string; grupo?: string; vendedor?: string };
+
+export type OrdenReporte = {
+  id: string;
+  numero: number;
+  estado: string;
+  subtotal: number;
+  descuento_total: number;
+  total: number;
+  creado_en: string;
+  confirmada_en: string | null;
+  entregada_en: string | null;
+  vendedor_id: string | null;
+  grupo_id: string | null;
+  clientes: { nombre: string; documento: string | null; ciudad: string | null } | null;
+  vendedor: { nombre_completo: string } | null;
+  grupos: { nombre: string } | null;
+  orden_items: { descripcion: string; cantidad: number; total: number; comision_pct: number; productos: { categorias: { nombre: string } | null } | null }[];
+};
+
+export type Barra = { etiqueta: string; valor: number; detalle?: string };
+
+/** Alcance del usuario en reportes: propio, grupo o global (además lo limita RLS). */
+export function alcanceReportes(sesion: Sesion) {
+  if (tiene(sesion, "reportes.global")) return "global" as const;
+  if (tiene(sesion, "reportes.grupo")) return "grupo" as const;
+  return "propio" as const;
+}
+
+const local = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date(iso));
+
+export async function cargarOrdenes(sesion: Sesion, f: Filtro) {
+  const supabase = await crearClienteServidor();
+  let q = supabase
+    .from("ordenes")
+    .select(
+      `id, numero, estado, subtotal, descuento_total, total, creado_en, confirmada_en, entregada_en, vendedor_id, grupo_id,
+       clientes(nombre, documento, ciudad), vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo), grupos(nombre),
+       orden_items(descripcion, cantidad, total, comision_pct, productos(categorias(nombre)))`,
+    )
+    .gte("creado_en", inicioDia(f.desde))
+    .lt("creado_en", inicioDia(sumarDias(f.hasta, 1)))
+    .order("creado_en", { ascending: true })
+    .limit(5000);
+  const alcance = alcanceReportes(sesion);
+  if (alcance === "propio") q = q.eq("vendedor_id", sesion.id);
+  if (f.grupo && alcance === "global") q = q.eq("grupo_id", f.grupo);
+  if (f.vendedor && alcance !== "propio") q = q.eq("vendedor_id", f.vendedor);
+  const { data } = await q;
+  return (data ?? []) as unknown as OrdenReporte[];
+}
+
+export async function cargarReporte(sesion: Sesion, f: Filtro) {
+  const supabase = await crearClienteServidor();
+  const alcance = alcanceReportes(sesion);
+  let qp = supabase
+    .from("prospectos")
+    .select("estado, origen, vendedor_id")
+    .gte("creado_en", inicioDia(f.desde))
+    .lt("creado_en", inicioDia(sumarDias(f.hasta, 1)))
+    .limit(5000);
+  if (alcance === "propio") qp = qp.eq("vendedor_id", sesion.id);
+  if (f.vendedor && alcance !== "propio") qp = qp.eq("vendedor_id", f.vendedor);
+
+  let qc = supabase
+    .from("comisiones")
+    .select("valor, vendedor_id, grupo_id")
+    .gte("causada_en", inicioDia(f.desde))
+    .lt("causada_en", inicioDia(sumarDias(f.hasta, 1)));
+  if (alcance === "propio") qc = qc.eq("vendedor_id", sesion.id);
+  if (f.grupo && alcance === "global") qc = qc.eq("grupo_id", f.grupo);
+  if (f.vendedor && alcance !== "propio") qc = qc.eq("vendedor_id", f.vendedor);
+
+  const mes = hoyLocal().slice(0, 7);
+  const [ordenes, { data: prospectos }, { data: comisiones }, { data: grupos }, { data: delMes }] = await Promise.all([
+    cargarOrdenes(sesion, f),
+    qp,
+    qc,
+    supabase.from("grupos").select("id, nombre, meta_mensual, coordinador_id").eq("activo", true).order("nombre"),
+    // Ventas del mes en curso para el cumplimiento de metas
+    (() => {
+      let q = supabase.from("ordenes").select("total, grupo_id, vendedor_id").in("estado", ESTADOS_VENTA).gte("creado_en", inicioDia(`${mes}-01`));
+      if (alcance === "propio") q = q.eq("vendedor_id", sesion.id);
+      return q.limit(5000);
+    })(),
+  ]);
+
+  const ventas = ordenes.filter((o) => ESTADOS_VENTA.includes(o.estado));
+  const totalVentas = ventas.reduce((s, o) => s + Number(o.total), 0);
+  const subtotal = ventas.reduce((s, o) => s + Number(o.subtotal), 0);
+  const descuentos = ventas.reduce((s, o) => s + Number(o.descuento_total), 0);
+  const entregadas = ventas.filter((o) => o.estado === "entregada" && o.entregada_en && o.confirmada_en);
+  const horasEntrega = entregadas.length
+    ? entregadas.reduce((s, o) => s + (Date.parse(o.entregada_en!) - Date.parse(o.confirmada_en!)) / 36e5, 0) / entregadas.length
+    : null;
+
+  const pros = prospectos ?? [];
+  const ganados = pros.filter((p) => p.estado === "ganado").length;
+  const perdidos = pros.filter((p) => p.estado === "perdido").length;
+
+  // Ventas por día (o por mes si el rango es largo)
+  const dias = Math.round((Date.parse(f.hasta) - Date.parse(f.desde)) / 864e5) + 1;
+  const porMes = dias > 62;
+  const serie = new Map<string, number>();
+  if (porMes) {
+    for (let d = f.desde.slice(0, 7); d <= f.hasta.slice(0, 7); d = sumarDias(`${d}-28`, 7).slice(0, 7)) serie.set(d, 0);
+  } else {
+    for (let d = f.desde; d <= f.hasta; d = sumarDias(d, 1)) serie.set(d, 0);
+  }
+  for (const o of ventas) {
+    const k = porMes ? local(o.creado_en).slice(0, 7) : local(o.creado_en);
+    if (serie.has(k)) serie.set(k, serie.get(k)! + Number(o.total));
+  }
+
+  const agrupar = <T,>(xs: T[], clave: (x: T) => string, valor: (x: T) => number) => {
+    const m = new Map<string, { valor: number; n: number }>();
+    for (const x of xs) {
+      const k = clave(x);
+      const r = m.get(k) ?? { valor: 0, n: 0 };
+      r.valor += valor(x);
+      r.n += 1;
+      m.set(k, r);
+    }
+    return [...m.entries()].map(([etiqueta, r]) => ({ etiqueta, ...r })).sort((a, b) => b.valor - a.valor);
+  };
+
+  const items = ventas.flatMap((o) => o.orden_items);
+  const vendedores = agrupar(ventas, (o) => o.vendedor?.nombre_completo ?? "Sin vendedor", (o) => Number(o.total));
+  const productos = agrupar(items, (i) => i.descripcion, (i) => Number(i.total));
+  const categorias = agrupar(items, (i) => i.productos?.categorias?.nombre ?? "Sin categoría", (i) => Number(i.total));
+  const origenes = agrupar(pros, (p) => ORIGENES[p.origen] ?? p.origen, () => 1);
+
+  // Metas del mes: grupos en el alcance del usuario
+  const visibles = (grupos ?? []).filter((g) =>
+    alcance === "global" ? !f.grupo || g.id === f.grupo : alcance === "grupo" ? g.coordinador_id === sesion.id : g.id === sesion.grupoId,
+  );
+  const metas = visibles.map((g) => {
+    const vendido = (delMes ?? [])
+      .filter((o) => o.grupo_id === g.id && (alcance !== "propio" || o.vendedor_id === sesion.id))
+      .reduce((s, o) => s + Number(o.total), 0);
+    return { id: g.id, nombre: g.nombre, meta: Number(g.meta_mensual), vendido };
+  });
+
+  return {
+    alcance,
+    ordenes,
+    kpis: {
+      ventas: totalVentas,
+      ordenes: ventas.length,
+      ticket: ventas.length ? totalVentas / ventas.length : 0,
+      descuentoPct: subtotal ? (descuentos / subtotal) * 100 : 0,
+      pendientes: ordenes.filter((o) => o.estado === "pendiente_aprobacion").length,
+      canceladas: ordenes.filter((o) => o.estado === "cancelada" || o.estado === "rechazada").length,
+      porDespachar: ordenes.filter((o) => ["confirmada", "en_preparacion"].includes(o.estado)).length,
+      prospectos: pros.length,
+      conversion: ganados + perdidos ? (ganados / (ganados + perdidos)) * 100 : null,
+      comisiones: (comisiones ?? []).reduce((s, c) => s + Number(c.valor), 0),
+      horasEntrega,
+    },
+    serie: [...serie.entries()].map(([etiqueta, valor]) => ({ etiqueta, valor })),
+    porMes,
+    vendedores,
+    productos: productos.slice(0, 8),
+    categorias,
+    origenes,
+    metas,
+  };
+}
