@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Paleta Ordenex: azul noche + índigo/violeta sobrio, pensada para trabajo prolongado. */
+@theme {
+  --color-fondo: #090d18;
+  --color-superficie: #10162a;
+  --color-superficie-2: #161e36;
+  --color-superficie-3: #1d2744;
+  --color-borde: #243052;
+  --color-borde-fuerte: #33416b;
+
+  --color-texto: #e3e7f2;
+  --color-texto-suave: #a0a9c4;
+  --color-texto-tenue: #6c7695;
+
+  --color-primario: #4f5bd5;
+  --color-primario-claro: #6c78ea;
+  --color-primario-oscuro: #3a44ad;
+  --color-violeta: #6b46c1;
+  --color-violeta-claro: #8b6ae0;
+  --color-azul: #2f5fd0;
+
+  --color-exito: #2ea676;
+  --color-alerta: #d6a23d;
+  --color-peligro: #e05561;
+  --color-info: #4d9de0;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+/* Degradado de marca para acentos (botón principal, elemento activo, logotipo) */
+.degradado-marca {
+  background-image: linear-gradient(135deg, var(--color-azul) 0%, var(--color-primario) 50%, var(--color-violeta) 100%);
+}
+.texto-degradado {
+  background-image: linear-gradient(135deg, #7c9bf0 0%, #8b8ff0 45%, #a487e8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Fondo sutil de la pantalla de ingreso */
+.fondo-ingreso {
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, rgba(47, 95, 208, 0.18), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 110%, rgba(107, 70, 193, 0.16), transparent 60%),
+    var(--color-fondo);
+}
+
+/* Barras de desplazamiento discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-borde-fuerte) transparent;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-texto);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-superficie-2) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
