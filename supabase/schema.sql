@@ -307,7 +307,7 @@ on conflict (codigo) do nothing;
 insert into public.rol_permisos (rol_id, permiso)
 select r.id, p.permiso from public.roles r
 join (values
-  ('coordinador','dashboard.ver'), ('coordinador','usuarios.ver'), ('coordinador','productos.ver'),
+  ('coordinador','dashboard.ver'), ('coordinador','productos.ver'),
   ('coordinador','inventario.ver'), ('coordinador','prospectos.crear'), ('coordinador','prospectos.ver_grupo'),
   ('coordinador','prospectos.asignar'), ('coordinador','clientes.ver'), ('coordinador','clientes.gestionar'),
   ('coordinador','ordenes.ver_grupo'), ('coordinador','ordenes.aprobar_descuento'),
