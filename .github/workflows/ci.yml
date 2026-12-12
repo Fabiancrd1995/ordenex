@@ -90,7 +90,7 @@ jobs:
           fetch-depth: 0 # todo el historial: un secreto borrado sigue expuesto en commits anteriores
 
       - name: Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
