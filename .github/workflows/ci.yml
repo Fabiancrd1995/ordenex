@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Obtener el código de la versión publicada
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Preparar Node.js
         uses: actions/setup-node@v5
@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # todo el historial: un secreto borrado sigue expuesto en commits anteriores
 
@@ -100,7 +100,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Recuperar la compilación validada
         uses: actions/download-artifact@v6
