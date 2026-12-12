@@ -1,0 +1,134 @@
+# Pipeline de integración continua de Ordenex.
+# Etapas: Publicación (push / pull request) → Obtención → Construcción → Validación → Empaquetado.
+# La Entrega (ambiente de pruebas) y el Despliegue (producción) los hace Vercel a partir de este resultado:
+# cada rama y pull request genera una vista previa, y solo lo que llega a main se publica en producción.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si llega un nuevo push a la misma rama, se cancela la ejecución anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  # Valores de relleno: la compilación no se conecta a Supabase. Las claves reales viven solo en Vercel.
+  NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+  SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  construccion:
+    name: Obtención y construcción
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obtener el código de la versión publicada
+        uses: actions/checkout@v5
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Instalar dependencias exactas (package-lock.json)
+        run: npm ci
+
+      - name: Compilar la aplicación (next build)
+        run: npm run build
+
+      - name: Guardar la compilación para el empaquetado
+        uses: actions/upload-artifact@v4
+        with:
+          name: compilacion
+          path: |
+            .next
+            !.next/cache
+          include-hidden-files: true
+          retention-days: 1
+
+  validacion:
+    name: Validación de calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+
+      - name: Revisión de estilo y errores (ESLint)
+        run: npm run lint
+
+      - name: Verificación de tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Auditoría de dependencias (vulnerabilidades altas o críticas)
+        run: npm audit --omit=dev --audit-level=high
+
+  secretos:
+    name: Búsqueda de secretos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # todo el historial: un secreto borrado sigue expuesto en commits anteriores
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  empaquetado:
+    name: Empaquetado
+    needs: [construccion, validacion, secretos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Recuperar la compilación validada
+        uses: actions/download-artifact@v5
+        with:
+          name: compilacion
+          path: .next
+
+      - name: Armar el paquete versionado
+        id: paquete
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          NOMBRE="ordenex-${VERSION}-${GITHUB_SHA::7}"
+          tar -czf "${NOMBRE}.tgz" .next public supabase package.json package-lock.json next.config.ts
+          sha256sum "${NOMBRE}.tgz" > "${NOMBRE}.tgz.sha256"
+          echo "nombre=${NOMBRE}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Paquete listo"
+            echo "- Versión: \`${VERSION}\`"
+            echo "- Commit: \`${GITHUB_SHA::7}\`"
+            echo "- Archivo: \`${NOMBRE}.tgz\`"
+            echo "- SHA-256: \`$(cut -d' ' -f1 "${NOMBRE}.tgz.sha256")\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar el paquete como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.paquete.outputs.nombre }}
+          path: |
+            ${{ steps.paquete.outputs.nombre }}.tgz
+            ${{ steps.paquete.outputs.nombre }}.tgz.sha256
+          retention-days: 30

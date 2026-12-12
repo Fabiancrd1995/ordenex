@@ -1,0 +1,16 @@
+# Configuración de la búsqueda de secretos (Gitleaks) del pipeline.
+title = "Ordenex"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Clave secreta de Supabase (salta RLS: nunca debe estar en el repositorio)"
+regex = '''sb_secret_[A-Za-z0-9_\-]{20,}'''
+keywords = ["sb_secret_"]
+
+[allowlist]
+description = "Plantilla de variables y valores de relleno del pipeline"
+paths = ['''\.env\.example$''']
+regexes = ['''sb_(secret|publishable)_ci_placeholder''']

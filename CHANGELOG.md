@@ -1,0 +1,34 @@
+# Cambios de Ordenex
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
+
+## [1.0.0] - 2026-12-12
+
+Primera versión estable, entregada con su pipeline de integración y despliegue.
+
+### Agregado
+- Pipeline de GitHub Actions (`.github/workflows/ci.yml`): obtención, construcción, validación (ESLint, TypeScript, auditoría de dependencias), búsqueda de secretos con Gitleaks y empaquetado versionado.
+- Flujo de entrega (`.github/workflows/release.yml`): al etiquetar `vX.Y.Z` en `main` se valida de nuevo y se publica un Release con el paquete y su suma SHA-256.
+- Dependabot para dependencias de npm y de GitHub Actions; plantilla de pull request con la lista de control de aprobación.
+- Documentación de la propuesta de entrega y despliegue y diagrama del flujo en `docs/`.
+
+## [0.3.0] - 2026-12-10
+
+### Agregado
+- Logística: cola de alistamiento, despacho con transportadora y guía, y entrega.
+- Topes de descuento por rol y campañas de descuento por grupo.
+- Comisiones causadas al entregar, con proyección y liquidación.
+- Reportes y KPIs (ventas, ticket, conversión, metas, tiempos de entrega) con exportación a CSV.
+
+## [0.2.0] - 2026-12-10
+
+### Agregado
+- Productos e inventario, prospectos con historial, clientes y órdenes de venta con varios productos.
+- Aprobación de descuentos por encima del tope, cancelación con devolución de inventario y comprobante imprimible.
+
+## [0.1.0] - 2026-12-09
+
+### Agregado
+- Autenticación por usuario, cambio obligatorio de clave temporal, usuarios, roles, permisos, grupos, marca de la empresa y auditoría.
+
+[1.0.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.0.0

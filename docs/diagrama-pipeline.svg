@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 670" width="1640" height="670" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2240"/></marker>
+<marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e7a46"/></marker>
+</defs>
+<rect width="1640" height="670" fill="#ffffff"/>
+<rect x="20" y="20" width="215" height="350" rx="10" fill="#eef1fb" stroke="#c5cdf0"/>
+<text x="32" y="44" font-size="14" font-weight="700" fill="#1d2240">Desarrollo</text>
+<rect x="245" y="20" width="680" height="350" rx="10" fill="#f1eefb" stroke="#d3c8f2"/>
+<text x="257" y="44" font-size="14" font-weight="700" fill="#1d2240">Integración continua · GitHub Actions</text>
+<rect x="935" y="20" width="220" height="350" rx="10" fill="#eaf4fb" stroke="#bcd9ef"/>
+<text x="947" y="44" font-size="14" font-weight="700" fill="#1d2240">Pruebas · Vercel Preview</text>
+<rect x="1165" y="20" width="220" height="350" rx="10" fill="#f4f4f7" stroke="#d4d6e0"/>
+<text x="1177" y="44" font-size="14" font-weight="700" fill="#1d2240">Control de cambios</text>
+<rect x="1395" y="20" width="225" height="350" rx="10" fill="#edf7f1" stroke="#bfe0cc"/>
+<text x="1407" y="44" font-size="14" font-weight="700" fill="#1d2240">Producción · Vercel</text>
+<rect x="20" y="392" width="1600" height="218" rx="10" fill="#fdf1f0" stroke="#efc4c0"/>
+<text x="32" y="598" font-size="14" font-weight="700" fill="#b3261e">Ruta de fallo y recuperación</text>
+<rect x="30" y="68" width="190" height="40" rx="17" fill="#ffffff" stroke="#6d3fc4"/>
+<text x="125.0" y="91.8" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Desarrollador</text>
+<rect x="30" y="120" width="190" height="84" rx="6" fill="#ffffff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="40.0" y="139.0" font-size="11.5" font-weight="700" fill="#5b6178" text-anchor="start">Controles:</text><text x="40.0" y="155.4" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Rama feature/* por cambio</text><text x="40.0" y="171.7" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Pull request hacia main</text><text x="40.0" y="188.0" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· main protegida: sin push directo</text>
+<rect x="35.0" y="226" width="180" height="104" rx="10" fill="#3b4cc0" stroke="#2a378f" stroke-width="1.5"/>
+<text x="125.0" y="265.2" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">1 · Publicación</text><text x="125.0" y="282.7" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">Repositorio GitHub</text><text x="125.0" y="300.3" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">(push a rama / PR a main)</text>
+<rect x="260" y="68" width="190" height="40" rx="17" fill="#ffffff" stroke="#6d3fc4"/>
+<text x="355.0" y="85.0" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">GitHub Actions</text><text x="355.0" y="98.7" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Integrador</text>
+<rect x="260" y="120" width="190" height="84" rx="6" fill="#ffffff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="270.0" y="139.0" font-size="11.5" font-weight="700" fill="#5b6178" text-anchor="start">Controles:</text><text x="270.0" y="155.4" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· package-lock.json exacto</text><text x="270.0" y="171.7" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Node 24, Next.js 16</text><text x="270.0" y="188.0" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Falla si no compila</text>
+<rect x="265.0" y="226" width="180" height="104" rx="10" fill="#3b4cc0" stroke="#2a378f" stroke-width="1.5"/>
+<text x="355.0" y="265.2" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">2-3 · Obtención y</text><text x="355.0" y="282.7" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">construcción</text><text x="355.0" y="300.3" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">npm ci + next build</text>
+<rect x="490" y="68" width="190" height="40" rx="17" fill="#ffffff" stroke="#6d3fc4"/>
+<text x="585.0" y="85.0" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">GitHub Actions</text><text x="585.0" y="98.7" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Revisor de calidad</text>
+<rect x="490" y="120" width="190" height="84" rx="6" fill="#ffffff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="500.0" y="139.0" font-size="11.5" font-weight="700" fill="#5b6178" text-anchor="start">Controles:</text><text x="500.0" y="155.4" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· ESLint y TypeScript</text><text x="500.0" y="171.7" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· npm audit (alta/crítica)</text><text x="500.0" y="188.0" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Gitleaks: secretos</text>
+<rect x="495.0" y="226" width="180" height="104" rx="10" fill="#3b4cc0" stroke="#2a378f" stroke-width="1.5"/>
+<text x="585.0" y="274.0" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">4 · Validación</text><text x="585.0" y="291.5" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">Calidad y seguridad</text>
+<rect x="720" y="68" width="190" height="40" rx="17" fill="#ffffff" stroke="#6d3fc4"/>
+<text x="815.0" y="85.0" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">GitHub Actions</text><text x="815.0" y="98.7" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Responsable de versión</text>
+<rect x="720" y="120" width="190" height="84" rx="6" fill="#ffffff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="730.0" y="139.0" font-size="11.5" font-weight="700" fill="#5b6178" text-anchor="start">Controles:</text><text x="730.0" y="155.4" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· ordenex-versión-commit.tgz</text><text x="730.0" y="171.7" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Suma SHA-256</text><text x="730.0" y="188.0" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Release con etiqueta vX.Y.Z</text>
+<rect x="725.0" y="226" width="180" height="104" rx="10" fill="#3b4cc0" stroke="#2a378f" stroke-width="1.5"/>
+<text x="815.0" y="274.0" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">5 · Empaquetado</text><text x="815.0" y="291.5" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">Paquete versionado</text>
+<rect x="950" y="68" width="190" height="40" rx="17" fill="#ffffff" stroke="#6d3fc4"/>
+<text x="1045.0" y="85.0" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Vercel</text><text x="1045.0" y="98.7" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Tester (QA)</text>
+<rect x="950" y="120" width="190" height="84" rx="6" fill="#ffffff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="960.0" y="139.0" font-size="11.5" font-weight="700" fill="#5b6178" text-anchor="start">Controles:</text><text x="960.0" y="155.4" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· URL de vista previa por PR</text><text x="960.0" y="171.7" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Cuentas demo por rol</text><text x="960.0" y="188.0" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Solo datos ficticios</text>
+<rect x="955.0" y="226" width="180" height="104" rx="10" fill="#3b4cc0" stroke="#2a378f" stroke-width="1.5"/>
+<text x="1045.0" y="265.2" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">6 · Entrega</text><text x="1045.0" y="282.7" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">Ambiente de pruebas</text><text x="1045.0" y="300.3" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">(vista previa del PR)</text>
+<rect x="1180" y="68" width="190" height="40" rx="17" fill="#ffffff" stroke="#6d3fc4"/>
+<text x="1275.0" y="91.8" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Responsable de versión</text>
+<rect x="1180" y="120" width="190" height="84" rx="6" fill="#ffffff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="1190.0" y="139.0" font-size="11.5" font-weight="700" fill="#5b6178" text-anchor="start">Controles:</text><text x="1190.0" y="155.4" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· CI en verde</text><text x="1190.0" y="171.7" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Checklist del PR completo</text><text x="1190.0" y="188.0" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Aprobar = merge a main</text>
+<polygon points="1275.0,220 1355,278.0 1275.0,336 1195,278.0" fill="#6d3fc4" stroke="#4f2a99" stroke-width="1.5"/>
+<text x="1275.0" y="282.9" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">¿Aprobado?</text>
+<rect x="1410" y="68" width="190" height="40" rx="17" fill="#ffffff" stroke="#6d3fc4"/>
+<text x="1505.0" y="85.0" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Vercel</text><text x="1505.0" y="98.7" font-size="11" font-weight="600" fill="#6d3fc4" text-anchor="middle">Admin. de plataforma</text>
+<rect x="1410" y="120" width="190" height="84" rx="6" fill="#ffffff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="1420.0" y="139.0" font-size="11.5" font-weight="700" fill="#5b6178" text-anchor="start">Controles:</text><text x="1420.0" y="155.4" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Solo desde main</text><text x="1420.0" y="171.7" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Variables de producción</text><text x="1420.0" y="188.0" font-size="11.5" font-weight="400" fill="#1d2240" text-anchor="start">· Verificación posterior</text>
+<rect x="1415.0" y="226" width="180" height="104" rx="10" fill="#3b4cc0" stroke="#2a378f" stroke-width="1.5"/>
+<text x="1505.0" y="265.2" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">7 · Despliegue</text><text x="1505.0" y="282.7" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">Producción</text><text x="1505.0" y="300.3" font-size="13.5" font-weight="400" fill="#dfe4ff" text-anchor="middle">ordenex-three.vercel.app</text>
+<rect x="40" y="452" width="170" height="78" rx="10" fill="#ffffff" stroke="#b3261e" stroke-width="1.5"/>
+<text x="125.0" y="479.1" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">Desarrollador corrige</text><text x="125.0" y="495.4" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">en la rama y publica</text><text x="125.0" y="511.6" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">de nuevo</text>
+<rect x="300" y="452" width="570" height="78" rx="10" fill="#ffffff" stroke="#b3261e" stroke-width="1.5"/>
+<text x="585.0" y="487.2" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">Pipeline en rojo: se detiene. No se empaqueta ni se despliega;</text><text x="585.0" y="503.5" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">GitHub notifica el fallo al desarrollador con el registro del paso.</text>
+<rect x="960" y="452" width="400" height="78" rx="10" fill="#ffffff" stroke="#b3261e" stroke-width="1.5"/>
+<text x="1160.0" y="487.2" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">Rechazado: el PR vuelve a desarrollo con observaciones.</text><text x="1160.0" y="503.5" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">Producción no cambia.</text>
+<rect x="1410" y="452" width="195" height="78" rx="10" fill="#ffffff" stroke="#b3261e" stroke-width="1.5"/>
+<text x="1507.5" y="479.1" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">Recuperación: Instant</text><text x="1507.5" y="495.4" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">Rollback en Vercel o</text><text x="1507.5" y="511.6" font-size="12.5" font-weight="500" fill="#5c1410" text-anchor="middle">git revert + nuevo despliegue</text>
+<path d="M215.0,278.0 L265.0,278.0" fill="none" stroke="#1d2240" stroke-width="1.8" marker-end="url(#fa)"/>
+<path d="M445.0,278.0 L495.0,278.0" fill="none" stroke="#1d2240" stroke-width="1.8" marker-end="url(#fa)"/>
+<text x="470.0" y="269.0" font-size="11.5" font-weight="600" fill="#1d2240" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">compila</text>
+<path d="M675.0,278.0 L725.0,278.0" fill="none" stroke="#1d2240" stroke-width="1.8" marker-end="url(#fa)"/>
+<text x="700.0" y="269.0" font-size="11.5" font-weight="600" fill="#1d2240" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">pasa</text>
+<path d="M905.0,278.0 L955.0,278.0" fill="none" stroke="#1d2240" stroke-width="1.8" marker-end="url(#fa)"/>
+<text x="930.0" y="269.0" font-size="11.5" font-weight="600" fill="#1d2240" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">listo</text>
+<path d="M1135.0,278.0 L1195.0,278.0" fill="none" stroke="#1d2240" stroke-width="1.8" marker-end="url(#fa)"/>
+<text x="1165.0" y="269.0" font-size="11.5" font-weight="600" fill="#1d2240" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">validado</text>
+<path d="M1355.0,278.0 L1415.0,278.0" fill="none" stroke="#1e7a46" stroke-width="1.8" marker-end="url(#fv)"/>
+<text x="1385.0" y="269.0" font-size="11.5" font-weight="600" fill="#1e7a46" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">Sí: merge</text>
+<path d="M355.0,330.0 L355.0,452.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="361.0" y="391.0" font-size="11.5" font-weight="600" fill="#b3261e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">falla</text>
+<path d="M585.0,330.0 L585.0,452.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="591.0" y="391.0" font-size="11.5" font-weight="600" fill="#b3261e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">falla</text>
+<path d="M815.0,330.0 L815.0,452.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="821.0" y="391.0" font-size="11.5" font-weight="600" fill="#b3261e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">falla</text>
+<path d="M1045.0,330.0 L1045.0,452.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="1051.0" y="391.0" font-size="11.5" font-weight="600" fill="#b3261e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">falla la prueba</text>
+<path d="M1275.0,336.0 L1275.0,452.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="1281.0" y="394.0" font-size="11.5" font-weight="600" fill="#b3261e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">No</text>
+<path d="M1505.0,330.0 L1505.0,452.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="1511.0" y="391.0" font-size="11.5" font-weight="600" fill="#b3261e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">falla la verificación</text>
+<path d="M300.0,491.0 L210.0,491.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<path d="M1160.0,530.0 L1160.0,570.0 L125.0,570.0 L125.0,530.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<path d="M1507.5,530.0 L1507.5,570.0 L125.0,570.0 L125.0,530.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<path d="M125.0,452.0 L125.0,330.0" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="131.0" y="391.0" font-size="11.5" font-weight="600" fill="#b3261e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">nuevo push</text>
+<rect x="40" y="631" width="26" height="18" rx="4" fill="#3b4cc0"/>
+<text x="74" y="644.5" font-size="12.5" fill="#1d2240">Etapa del pipeline</text>
+<polygon points="246.6,629 259.6,640 246.6,651 233.6,640" fill="#6d3fc4"/>
+<text x="267.6" y="644.5" font-size="12.5" fill="#1d2240">Decisión de aprobación</text>
+<rect x="456.0" y="631" width="26" height="18" rx="9" fill="#fff" stroke="#6d3fc4"/>
+<text x="490.0" y="644.5" font-size="12.5" fill="#1d2240">Responsable</text>
+<rect x="599.2" y="631" width="26" height="18" rx="3" fill="#fff" stroke="#5b6178" stroke-dasharray="4 3"/>
+<text x="633.2" y="644.5" font-size="12.5" fill="#1d2240">Controles</text>
+<path d="M728.0,640 L754.0,640" stroke="#1e7a46" stroke-width="1.8" marker-end="url(#fv)"/>
+<text x="762.0" y="644.5" font-size="12.5" fill="#1d2240">Aprobado</text>
+<path d="M849.6,640 L875.6,640" stroke="#1d2240" stroke-width="1.8" marker-end="url(#fa)"/>
+<text x="883.6" y="644.5" font-size="12.5" fill="#1d2240">Flujo normal</text>
+<path d="M1000.0,640 L1026.0,640" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fr)"/>
+<text x="1034.0" y="644.5" font-size="12.5" fill="#1d2240">Fallo o rechazo</text>
+</svg>

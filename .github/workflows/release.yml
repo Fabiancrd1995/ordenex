@@ -1,0 +1,69 @@
+# Entrega de una versión: al crear una etiqueta vX.Y.Z sobre main se repite la validación completa,
+# se arma el paquete y se publica como Release de GitHub con sus notas de cambio.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+env:
+  NODE_VERSION: "24"
+  NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+  SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  release:
+    name: Validar, empaquetar y publicar la versión
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: La etiqueta debe coincidir con package.json y estar en main
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "v${VERSION}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::La etiqueta ${GITHUB_REF_NAME} no coincide con la versión v${VERSION} de package.json"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::La etiqueta apunta a un commit que no está en main"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+
+      - name: Armar el paquete
+        run: |
+          NOMBRE="ordenex-${GITHUB_REF_NAME}"
+          tar -czf "${NOMBRE}.tgz" --exclude=.next/cache .next public supabase package.json package-lock.json next.config.ts
+          sha256sum "${NOMBRE}.tgz" > "${NOMBRE}.tgz.sha256"
+
+      - name: Publicar el Release en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTAS=$(awk -v v="${GITHUB_REF_NAME#v}" '
+            $0 ~ "^## \\[" v "\\]" {imprimir=1; next}
+            /^## \[/ {imprimir=0}
+            imprimir' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" \
+            "ordenex-${GITHUB_REF_NAME}.tgz" "ordenex-${GITHUB_REF_NAME}.tgz.sha256" \
+            --title "Ordenex ${GITHUB_REF_NAME}" \
+            --notes "${NOTAS:-Ver CHANGELOG.md}" \
+            --verify-tag
