@@ -182,7 +182,7 @@
   </table></div>
 
   <div class="etapa"><h3>Etapa 5 · Empaquetado</h3><table>
-    <tr><td class="k">Qué ocurre</td><td>Solo cuando construcción y validación están en verde, se arma el paquete <code>ordenex-&lt;versión&gt;-&lt;commit&gt;.tgz</code> con la compilación, los archivos públicos y los scripts SQL, junto con su suma SHA-256 para verificar su integridad. Se conserva 30 días como artefacto. Al etiquetar una versión (<code>v1.0.0</code>) el flujo <code>release.yml</code> repite la validación, comprueba que la etiqueta coincida con <code>package.json</code> y esté en <code>main</code>, y publica un <b>Release</b> de GitHub con el paquete y las notas del <code>CHANGELOG.md</code>.</td></tr>
+    <tr><td class="k">Qué ocurre</td><td>Solo cuando construcción y validación están en verde, se arma el paquete <code>ordenex-&lt;versión&gt;-&lt;commit&gt;.tgz</code> con la compilación y los scripts SQL, junto con su suma SHA-256 para verificar su integridad. Se conserva 30 días como artefacto. Al etiquetar una versión (<code>v1.0.0</code>) el flujo <code>release.yml</code> repite la validación, comprueba que la etiqueta coincida con <code>package.json</code> y esté en <code>main</code>, y publica un <b>Release</b> de GitHub con el paquete y las notas del <code>CHANGELOG.md</code>.</td></tr>
     <tr><td class="k">Responsable</td><td>GitHub Actions (automático). Rol a cargo: Responsable de versión, que decide cuándo etiquetar.</td></tr>
     <tr><td class="k">Condición para avanzar</td><td>El paquete y su suma existen; para un Release, la etiqueta es coherente con la versión.</td></tr>
     <tr><td class="k">Si falla</td><td>No se publica el paquete ni el Release. Una etiqueta incoherente se borra y se crea de nuevo sobre el commit correcto.</td></tr>

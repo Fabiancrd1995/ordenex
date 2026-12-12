@@ -103,7 +103,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Recuperar la compilación validada
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v6
         with:
           name: compilacion
           path: .next
@@ -113,7 +113,7 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           NOMBRE="ordenex-${VERSION}-${GITHUB_SHA::7}"
-          tar -czf "${NOMBRE}.tgz" .next public supabase package.json package-lock.json next.config.ts
+          tar -czf "${NOMBRE}.tgz" .next supabase package.json package-lock.json next.config.ts
           sha256sum "${NOMBRE}.tgz" > "${NOMBRE}.tgz.sha256"
           echo "nombre=${NOMBRE}" >> "$GITHUB_OUTPUT"
           {

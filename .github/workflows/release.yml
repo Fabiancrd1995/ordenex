@@ -51,7 +51,7 @@ jobs:
       - name: Armar el paquete
         run: |
           NOMBRE="ordenex-${GITHUB_REF_NAME}"
-          tar -czf "${NOMBRE}.tgz" --exclude=.next/cache .next public supabase package.json package-lock.json next.config.ts
+          tar -czf "${NOMBRE}.tgz" --exclude=.next/cache .next supabase package.json package-lock.json next.config.ts
           sha256sum "${NOMBRE}.tgz" > "${NOMBRE}.tgz.sha256"
 
       - name: Publicar el Release en GitHub
