@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Propuesta de entrega y despliegue · Ordenex</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 20mm 20mm 22mm;
+    @bottom-right { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #5b6178; }
+    @bottom-left { content: "Ordenex · Propuesta de entrega y despliegue"; font: 9pt "Segoe UI", Arial, sans-serif; color: #5b6178; }
+  }
+  @page :first { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+  @page horizontal { size: A4 landscape; margin: 14mm 14mm 16mm 14mm; }
+
+  :root { --tinta: #1d2240; --gris: #5b6178; --azul: #3b4cc0; --violeta: #6d3fc4; --linea: #d9dcea; --suave: #f3f4fa; }
+  * { box-sizing: border-box; }
+  html { font: 10.5pt/1.5 "Segoe UI", Calibri, Arial, sans-serif; color: var(--tinta); }
+  body { margin: 0; }
+  h1, h2, h3 { color: var(--azul); line-height: 1.25; break-after: avoid; }
+  h2 { font-size: 16pt; margin: 0 0 10pt; padding-bottom: 5pt; border-bottom: 2px solid var(--azul); }
+  h3 { font-size: 12pt; margin: 14pt 0 6pt; color: var(--violeta); }
+  p { margin: 0 0 8pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  code { font: 9pt Consolas, "Cascadia Mono", monospace; background: var(--suave); padding: 0 3pt; border-radius: 3px; }
+  a { color: var(--azul); overflow-wrap: anywhere; word-break: break-all; }
+  section { margin-top: 20pt; }
+  section.nueva { break-before: page; margin-top: 0; }
+  .diagrama-pag + section { break-before: page; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 9.5pt; break-inside: auto; }
+  th, td { border: 1px solid var(--linea); padding: 5pt 6pt; vertical-align: top; text-align: left; }
+  th { background: #e8eaf8; color: var(--tinta); font-weight: 600; }
+  tr { break-inside: avoid; }
+  td.k { font-weight: 600; background: var(--suave); width: 22%; }
+  .nota { border-left: 3px solid var(--violeta); background: #f5f1fc; padding: 7pt 10pt; margin: 8pt 0 12pt; font-size: 9.8pt; break-inside: avoid; }
+  .nota p:last-child { margin-bottom: 0; }
+
+  /* Portada */
+  .portada { height: 296mm; width: 210mm; display: flex; flex-direction: column; background: #121735; color: #fff; padding: 30mm 24mm 22mm; }
+  .portada .inst { font-size: 12pt; line-height: 1.6; color: #c9cff5; }
+  .portada .inst b { color: #fff; font-size: 14pt; }
+  .portada .centro { margin-top: auto; margin-bottom: auto; }
+  .portada .etiqueta { display: inline-block; font-size: 9.5pt; letter-spacing: .12em; text-transform: uppercase; color: #b9a6f2; border: 1px solid #6d3fc4; padding: 3pt 9pt; border-radius: 20px; }
+  .portada h1 { color: #fff; font-size: 30pt; margin: 14pt 0 8pt; }
+  .portada .sub { font-size: 15pt; color: #c9cff5; margin: 0; }
+  .portada .barra { width: 70mm; height: 4px; background: linear-gradient(90deg, #3b4cc0, #6d3fc4); margin: 18pt 0; }
+  .portada .datos { font-size: 11pt; line-height: 1.8; color: #dfe3fb; }
+  .portada .datos span { color: #8f97c8; display: inline-block; width: 34mm; }
+
+  /* Etapas */
+  .etapa { border: 1px solid var(--linea); border-radius: 8px; margin: 0 0 10pt; break-inside: avoid; overflow: hidden; }
+  .etapa h3 { margin: 0; padding: 6pt 10pt; background: var(--azul); color: #fff; font-size: 11pt; }
+  .etapa table { margin: 0; border: 0; }
+  .etapa td { border-width: 1px 0 0 0; }
+  .etapa td.k { width: 26%; }
+
+  .diagrama-pag { page: horizontal; break-before: page; }
+  .diagrama-pag img { width: 100%; display: block; border: 1px solid var(--linea); border-radius: 6px; }
+  .indice { columns: 2; column-gap: 14mm; padding-left: 16pt; }
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<div class="portada">
+  <div class="inst">
+    <b>Universidad INCCA de Colombia</b><br>
+    Facultad de Ingeniería · Ingeniería de Sistemas<br>
+    Ingeniería de Software III · Periodo 2026-3C
+  </div>
+  <div class="centro">
+    <span class="etiqueta">Propuesta de entrega y despliegue</span>
+    <h1>Ordenex</h1>
+    <p class="sub">Sistema web de control de ventas por roles:<br>prospectos, órdenes, logística, comisiones e indicadores</p>
+    <div class="barra"></div>
+    <div class="datos">
+      <span>Estudiante</span>Fabian Camilo Rodríguez Díaz (trabajo individual)<br>
+      <span>Versión entregada</span>v1.0.0<br>
+      <span>Repositorio</span>github.com/Fabiancrd1995/ordenex<br>
+      <span>Producción</span>ordenex-three.vercel.app<br>
+      <span>Fecha</span>Bogotá, 12 de diciembre de 2026
+    </div>
+  </div>
+</div>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="nueva">
+  <h2>Contenido</h2>
+  <ol class="indice">
+    <li>Descripción del proyecto</li>
+    <li>Proceso actual de integración</li>
+    <li>Propuesta del pipeline</li>
+    <li>Descripción de los ambientes</li>
+    <li>Controles definidos</li>
+    <li>Responsables y autorizaciones</li>
+    <li>Procedimiento de recuperación</li>
+    <li>Diagrama del flujo</li>
+    <li>Conclusiones</li>
+    <li>Enlace al repositorio</li>
+    <li>Enlace editable y público del diagrama</li>
+  </ol>
+
+  <h2 style="margin-top:18pt">1. Descripción del proyecto</h2>
+  <p><b>Ordenex</b> es una aplicación web para controlar el ciclo completo de una venta: desde que llega un prospecto hasta que el pedido se entrega y se paga la comisión al vendedor. Está pensada para empresas pequeñas y medianas que venden por medio de grupos de vendedores y que hoy llevan ese control en hojas de cálculo y chats, donde se pierden prospectos, se otorgan descuentos sin control y nadie sabe con certeza cuánto se vendió ni cuánto se debe en comisiones.</p>
+  <p>El sistema es genérico: sirve para vender bienes o servicios. Cada empresa configura su nombre, su logo y su eslogan. Para la demostración se usa una empresa ficticia, <i>MotoPartes Andina</i>, que vende repuestos de motocicleta. <b>Todos los datos cargados son ficticios</b>, de modo que el sistema puede revisarse sin riesgo de exponer información de personas reales.</p>
+
+  <h3>Roles del sistema</h3>
+  <table>
+    <tr><th style="width:24%">Rol</th><th>Qué hace</th></tr>
+    <tr><td class="k">Administrador</td><td>Crea usuarios y contraseñas temporales, define roles y permisos, grupos y metas, productos y su porcentaje de comisión, topes de descuento por rol y la marca de la empresa. Liquida comisiones y consulta la auditoría.</td></tr>
+    <tr><td class="k">Coordinador de grupo</td><td>Supervisa solo su grupo de vendedores: ventas, prospectos, metas y KPIs. Aprueba descuentos que superan el tope del vendedor y crea campañas de descuento dentro de su propio tope.</td></tr>
+    <tr><td class="k">Vendedor</td><td>Registra prospectos y su historial de seguimiento, los convierte en clientes, crea órdenes con varios productos y consulta sus comisiones.</td></tr>
+    <tr><td class="k">Logística / almacén</td><td>Recibe las órdenes confirmadas, las alista, las despacha con transportadora y número de guía, registra la entrega y ajusta el inventario.</td></tr>
+  </table>
+
+  <h3>Módulos de la versión 1.0.0</h3>
+  <ul>
+    <li><b>Seguridad y administración:</b> ingreso por usuario, cambio obligatorio de la clave temporal, permisos granulares <code>módulo.acción</code>, grupos, configuración de la empresa y registro de auditoría.</li>
+    <li><b>Comercial:</b> catálogo e inventario con movimientos, prospectos, clientes, órdenes de venta con aprobación de descuentos, cancelación con devolución de inventario y comprobante imprimible.</li>
+    <li><b>Operación:</b> cola de logística por estado, topes y campañas de descuento, comisiones causadas al entregar con liquidación, y reportes con KPIs exportables a CSV.</li>
+  </ul>
+
+  <h3>Arquitectura y tecnologías</h3>
+  <p>Next.js 16 (App Router y Server Actions) con React 19, TypeScript y Tailwind CSS 4 en la interfaz; Supabase (PostgreSQL, autenticación y almacenamiento) como base de datos. La seguridad no depende de la pantalla: cada tabla tiene políticas <i>Row Level Security</i> y las reglas de negocio críticas (precios, topes de descuento, inventario, totales y comisiones) se ejecutan en funciones transaccionales de PostgreSQL. El código vive en GitHub y la aplicación se publica en Vercel.</p>
+</section>
+
+<section>
+  <h2>2. Proceso actual de integración</h2>
+  <p>Las versiones 0.1.0 a 0.3.0 se construyeron con un proceso manual, típico de un proyecto que empieza. Describirlo con honestidad es el punto de partida de la propuesta, porque cada debilidad encontrada se convierte en un control del pipeline.</p>
+  <ol>
+    <li>El desarrollador programaba en su equipo con <code>npm run dev</code> y probaba en el navegador con las cuentas demo.</li>
+    <li>Antes de subir, ejecutaba a mano <code>npm run lint</code>, <code>npm run typecheck</code> y <code>npm run build</code>. Nada obligaba a hacerlo.</li>
+    <li>Hacía <i>commit</i> y <i>push</i> directamente a la rama <code>main</code>, sin pull request ni revisión.</li>
+    <li>Vercel detectaba el cambio en <code>main</code> y lo publicaba en producción de inmediato.</li>
+    <li>Los cambios de base de datos (<code>supabase/002…004.sql</code>) se aplicaban pegando el script en el editor SQL de Supabase y verificando el resultado por la API.</li>
+  </ol>
+
+  <h3>Riesgos identificados</h3>
+  <table>
+    <tr><th style="width:30%">Situación actual</th><th style="width:33%">Riesgo</th><th>Respuesta en la propuesta</th></tr>
+    <tr><td>Push directo a <code>main</code>, que se publica en producción.</td><td>Un error llega a los usuarios sin que nadie lo revise.</td><td><code>main</code> protegida: todo cambio entra por pull request con el pipeline en verde.</td></tr>
+    <tr><td>Las verificaciones dependen de la memoria del desarrollador.</td><td>Un día con prisa se omiten y se sube código que no compila.</td><td>Construcción y validación automáticas en GitHub Actions en cada push.</td></tr>
+    <tr><td>No hay revisión de secretos ni de dependencias.</td><td>Una clave en el repositorio público, o una librería vulnerable.</td><td>Gitleaks sobre todo el historial, <code>npm audit</code> y Dependabot.</td></tr>
+    <tr><td>No existe un paquete identificable por versión.</td><td>No se sabe con certeza qué código está en producción.</td><td>Versionado semántico, etiqueta <code>vX.Y.Z</code>, paquete con suma SHA-256 y Release.</td></tr>
+    <tr><td>No hay un ambiente intermedio de pruebas.</td><td>Se prueba directamente en producción.</td><td>Vista previa de Vercel por cada pull request como ambiente de pruebas.</td></tr>
+    <tr><td>Migraciones SQL aplicadas a mano, sin respaldo previo.</td><td>Un script defectuoso daña datos sin forma clara de volver.</td><td>Migraciones numeradas en el repositorio, respaldo previo y procedimiento de recuperación.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. Propuesta del pipeline</h2>
+  <p>El pipeline se implementa con <b>GitHub Actions</b> (archivos <code>.github/workflows/ci.yml</code> y <code>release.yml</code>) y con la integración de <b>Vercel</b> con GitHub. Se usa una estrategia de ramas sencilla, adecuada para un equipo pequeño: <code>main</code> siempre contiene la versión de producción y cada cambio se desarrolla en una rama propia (<code>feature/…</code>, <code>fix/…</code>) que vuelve a <code>main</code> por medio de un pull request.</p>
+  <p>El flujo completo tiene siete etapas. Las cinco primeras las ejecuta GitHub Actions; la entrega al ambiente de pruebas y el despliegue a producción los realiza Vercel, solo con código que ya pasó por las etapas anteriores.</p>
+
+  <div class="etapa"><h3>Etapa 1 · Publicación</h3><table>
+    <tr><td class="k">Qué ocurre</td><td>El desarrollador publica su trabajo con <code>git push</code> a una rama y abre un pull request hacia <code>main</code>, describiendo el cambio con la plantilla del repositorio. Este evento dispara el pipeline.</td></tr>
+    <tr><td class="k">Responsable</td><td>Desarrollador.</td></tr>
+    <tr><td class="k">Condición para avanzar</td><td>El push llega a GitHub y el pull request queda abierto contra <code>main</code>. No se aceptan pushes directos a <code>main</code>.</td></tr>
+    <tr><td class="k">Si falla</td><td>Si GitHub rechaza el push (por ejemplo, un intento directo a <code>main</code>), el desarrollador crea una rama y repite la publicación. No se ejecuta nada más.</td></tr>
+  </table></div>
+
+  <div class="etapa"><h3>Etapa 2 · Obtención</h3><table>
+    <tr><td class="k">Qué ocurre</td><td>Un ejecutor limpio de GitHub (Ubuntu) descarga el código exacto del commit con <code>actions/checkout</code>, prepara Node.js 24 e instala las dependencias con <code>npm ci</code>, que respeta las versiones fijadas en <code>package-lock.json</code>.</td></tr>
+    <tr><td class="k">Responsable</td><td>GitHub Actions (automático). Rol a cargo: Integrador.</td></tr>
+    <tr><td class="k">Condición para avanzar</td><td>El código y todas las dependencias se obtienen sin errores y coinciden con el archivo de bloqueo.</td></tr>
+    <tr><td class="k">Si falla</td><td>El trabajo se detiene en rojo (por ejemplo, si <code>package-lock.json</code> no está sincronizado o el registro de npm no responde). El integrador revisa el registro, corrige o vuelve a ejecutar.</td></tr>
+  </table></div>
+
+  <div class="etapa"><h3>Etapa 3 · Construcción</h3><table>
+    <tr><td class="k">Qué ocurre</td><td>Se compila la aplicación con <code>next build</code> usando variables de relleno: la compilación no se conecta a la base de datos ni necesita claves reales. El resultado (<code>.next</code>) se guarda como artefacto temporal para el empaquetado.</td></tr>
+    <tr><td class="k">Responsable</td><td>GitHub Actions (automático). Rol a cargo: Integrador.</td></tr>
+    <tr><td class="k">Condición para avanzar</td><td>La compilación de producción termina sin errores.</td></tr>
+    <tr><td class="k">Si falla</td><td>El pipeline queda en rojo, el pull request no se puede fusionar y GitHub notifica al desarrollador, que corrige en su rama y vuelve a publicar.</td></tr>
+  </table></div>
+
+  <div class="etapa"><h3>Etapa 4 · Validación</h3><table>
+    <tr><td class="k">Qué ocurre</td><td>En paralelo con la construcción se ejecutan cuatro revisiones: <b>ESLint</b> (estilo y errores comunes), <b>TypeScript</b> (<code>tsc --noEmit</code>), <b>auditoría de dependencias</b> (<code>npm audit</code>, que falla ante vulnerabilidades altas o críticas) y <b>Gitleaks</b>, que busca claves y contraseñas en todo el historial del repositorio, incluida una regla propia para la clave secreta de Supabase.</td></tr>
+    <tr><td class="k">Responsable</td><td>GitHub Actions (automático). Rol a cargo: Revisor de calidad.</td></tr>
+    <tr><td class="k">Condición para avanzar</td><td>Las cuatro revisiones terminan en verde.</td></tr>
+    <tr><td class="k">Si falla</td><td>No se empaqueta ni se despliega. Si el fallo es un secreto expuesto, además de corregir se aplica el procedimiento de rotación de claves de la sección 7.</td></tr>
+  </table></div>
+
+  <div class="etapa"><h3>Etapa 5 · Empaquetado</h3><table>
+    <tr><td class="k">Qué ocurre</td><td>Solo cuando construcción y validación están en verde, se arma el paquete <code>ordenex-&lt;versión&gt;-&lt;commit&gt;.tgz</code> con la compilación y los scripts SQL, junto con su suma SHA-256 para verificar su integridad. Se conserva 30 días como artefacto. Al etiquetar una versión (<code>v1.0.0</code>) el flujo <code>release.yml</code> repite la validación, comprueba que la etiqueta coincida con <code>package.json</code> y esté en <code>main</code>, y publica un <b>Release</b> de GitHub con el paquete y las notas del <code>CHANGELOG.md</code>.</td></tr>
+    <tr><td class="k">Responsable</td><td>GitHub Actions (automático). Rol a cargo: Responsable de versión, que decide cuándo etiquetar.</td></tr>
+    <tr><td class="k">Condición para avanzar</td><td>El paquete y su suma existen; para un Release, la etiqueta es coherente con la versión.</td></tr>
+    <tr><td class="k">Si falla</td><td>No se publica el paquete ni el Release. Una etiqueta incoherente se borra y se crea de nuevo sobre el commit correcto.</td></tr>
+  </table></div>
+
+  <div class="etapa"><h3>Etapa 6 · Entrega (ambiente de pruebas)</h3><table>
+    <tr><td class="k">Qué ocurre</td><td>Vercel publica automáticamente cada pull request en una <b>URL de vista previa</b> propia, que es el ambiente de pruebas. El tester recorre los casos del cambio con las cuentas demo de cada rol (administrador, coordinador, vendedor y logística) y deja su resultado en el pull request.</td></tr>
+    <tr><td class="k">Responsable</td><td>Vercel (automático) y Tester (QA).</td></tr>
+    <tr><td class="k">Condición para avanzar</td><td>La vista previa responde, los casos de prueba del cambio pasan y la lista de control del pull request está completa.</td></tr>
+    <tr><td class="k">Si falla</td><td>El tester registra el defecto en el pull request y este vuelve a desarrollo. Producción no se toca.</td></tr>
+  </table></div>
+
+  <div class="etapa"><h3>Etapa 7 · Despliegue (producción)</h3><table>
+    <tr><td class="k">Qué ocurre</td><td>El Responsable de versión aprueba fusionando el pull request en <code>main</code>. Vercel despliega ese commit en producción (<code>ordenex-three.vercel.app</code>) con las variables de entorno de producción. Si el cambio trae una migración SQL, se aplica antes del despliegue, previo respaldo. Después se hace una verificación rápida: ingreso, creación de una orden de prueba y revisión de reportes.</td></tr>
+    <tr><td class="k">Responsable</td><td>Responsable de versión (aprueba) y Administrador de plataforma (despliegue y verificación).</td></tr>
+    <tr><td class="k">Condición para avanzar</td><td>Aprobación registrada (merge) con el pipeline en verde y verificación posterior satisfactoria. Al cerrar una versión se crea la etiqueta <code>vX.Y.Z</code>.</td></tr>
+    <tr><td class="k">Si falla</td><td>Se aplica el procedimiento de recuperación: Instant Rollback en Vercel a la versión anterior y <code>git revert</code> del cambio (sección 7).</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>4. Descripción de los ambientes</h2>
+  <p>Ordenex se trabaja en tres ambientes. Los tres usan el mismo código; lo que cambia es su propósito, quién entra, qué datos manejan y cómo están configurados.</p>
+  <table>
+    <tr><th style="width:17%"></th><th style="width:27.6%">Desarrollo</th><th style="width:27.6%">Pruebas</th><th>Producción</th></tr>
+    <tr><td class="k">Propósito</td><td>Programar y hacer la primera prueba de cada cambio.</td><td>Validar el cambio integrado, antes de aprobarlo, en condiciones iguales a producción.</td><td>Operación real del sistema por parte de los usuarios y revisión docente.</td></tr>
+    <tr><td class="k">Dónde vive</td><td>Equipo del desarrollador: <code>npm run dev</code> en <code>localhost</code>.</td><td>Vista previa de Vercel generada por cada pull request (URL única por rama).</td><td>Vercel, rama <code>main</code>: <code>ordenex-three.vercel.app</code>.</td></tr>
+    <tr><td class="k">Usuarios autorizados</td><td>Solo el desarrollador.</td><td>Desarrollador, tester y responsable de versión; con el administrador de plataforma como dueño del proyecto en Vercel.</td><td>Usuarios finales según su rol (cuentas creadas por el administrador) y las cuentas demo de revisión.</td></tr>
+    <tr><td class="k">Tipo de información</td><td>Ficticia, cargada con <code>npm run sembrar-demo</code> y <code>sembrar-comercial</code>.</td><td>Ficticia. Nunca datos reales de clientes.</td><td>En esta entrega, ficticia (empresa de demostración). En una operación real, datos de clientes y ventas de la empresa.</td></tr>
+    <tr><td class="k">Forma de acceso</td><td>Navegador local; ingreso con usuario y contraseña de las cuentas demo.</td><td>URL de vista previa protegida por Vercel Authentication; a un tester externo se le comparte un enlace de vista previa. Dentro, ingreso por rol.</td><td>URL pública con ingreso obligatorio por usuario y contraseña; no hay registro abierto: solo el administrador crea cuentas.</td></tr>
+    <tr><td class="k">Configuración</td><td>Variables en <code>.env.local</code> (excluido de git). Modo de desarrollo de Next.js con recarga en caliente y mensajes de error detallados.</td><td>Variables del ámbito <i>Preview</i> de Vercel. Compilación de producción. No se indexa en buscadores.</td><td>Variables del ámbito <i>Production</i> de Vercel. Compilación optimizada, HTTPS, errores sin detalles internos.</td></tr>
+  </table>
+
+  <div class="nota">
+    <p><b>Base de datos.</b> En la versión 1.0.0 los tres ambientes apuntan al mismo proyecto de Supabase, que solo contiene datos ficticios; eso hace aceptable compartirlo durante el curso. La propuesta para una operación real es crear un segundo proyecto de Supabase, <i>ordenex-pruebas</i>, y asignar sus claves al ámbito <i>Preview</i> (y a <code>.env.local</code>), de modo que las pruebas nunca toquen los datos de producción. El cambio no requiere modificar código: solo variables de entorno, y las migraciones numeradas de <code>supabase/</code> se aplican primero en pruebas y después en producción.</p>
+  </div>
+
+  <h3>Manejo de secretos por ambiente</h3>
+  <ul>
+    <li>La clave pública de Supabase puede llegar al navegador: las políticas RLS limitan lo que permite hacer.</li>
+    <li>La clave secreta (salta RLS) solo existe en <code>.env.local</code> del desarrollador y en las variables de Vercel; el servidor la usa únicamente para administrar cuentas después de validar permisos.</li>
+    <li>El pipeline de GitHub Actions <b>no recibe ninguna clave real</b>: compila con valores de relleno, así que una falla en un flujo de CI no puede filtrar credenciales.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. Controles definidos</h2>
+  <p>Los controles se clasifican como <b>preventivos</b> (evitan que el problema ocurra), <b>detectivos</b> (lo descubren a tiempo) y <b>correctivos</b> (permiten volver a un estado sano).</p>
+  <table>
+    <tr><th style="width:26%">Control</th><th style="width:13%">Tipo</th><th>Cómo funciona y dónde queda la evidencia</th></tr>
+    <tr><td class="k">Rama <code>main</code> protegida</td><td>Preventivo</td><td>Regla del repositorio: sin push directo, sin forzar historia y sin excepciones para el administrador. Todo cambio entra por pull request.</td></tr>
+    <tr><td class="k">Verificaciones obligatorias</td><td>Preventivo</td><td>El pull request solo se puede fusionar con los trabajos <i>Obtención y construcción</i>, <i>Validación de calidad</i>, <i>Búsqueda de secretos</i> y <i>Empaquetado</i> en verde. Evidencia: pestaña <i>Actions</i> y estado del PR.</td></tr>
+    <tr><td class="k">Compilación reproducible</td><td>Preventivo</td><td><code>npm ci</code> con <code>package-lock.json</code> y versión de Node fija: lo que se prueba es lo que se despliega.</td></tr>
+    <tr><td class="k">ESLint y TypeScript</td><td>Detectivo</td><td>Detectan errores de código y de tipos antes de ejecutar la aplicación.</td></tr>
+    <tr><td class="k">Auditoría de dependencias</td><td>Detectivo</td><td><code>npm audit</code> detiene el pipeline ante vulnerabilidades altas o críticas; Dependabot propone actualizaciones semanales que pasan por el mismo pipeline.</td></tr>
+    <tr><td class="k">Búsqueda de secretos</td><td>Detectivo</td><td>Gitleaks revisa todo el historial con la configuración <code>.gitleaks.toml</code>. <code>.env*</code> está excluido de git.</td></tr>
+    <tr><td class="k">Lista de control del PR</td><td>Preventivo</td><td>Plantilla obligatoria: CI en verde, prueba en vista previa por rol, migración con respaldo, sin datos reales, CHANGELOG actualizado.</td></tr>
+    <tr><td class="k">Aprobación antes de producción</td><td>Preventivo</td><td>Solo el Responsable de versión fusiona en <code>main</code>. La fusión queda registrada con autor, fecha y commit.</td></tr>
+    <tr><td class="k">Versionado y trazabilidad</td><td>Detectivo</td><td>Versionado semántico, etiqueta <code>vX.Y.Z</code> validada contra <code>package.json</code>, paquete con SHA-256 y Release con notas de cambio.</td></tr>
+    <tr><td class="k">Separación de configuración</td><td>Preventivo</td><td>Variables distintas por ámbito (<i>Development</i>, <i>Preview</i>, <i>Production</i>); ninguna clave en el código.</td></tr>
+    <tr><td class="k">Seguridad en la base de datos</td><td>Preventivo</td><td>RLS en todas las tablas y reglas de negocio en funciones transaccionales: un error en la interfaz no permite saltar permisos ni alterar precios o inventario.</td></tr>
+    <tr><td class="k">Auditoría de la aplicación</td><td>Detectivo</td><td>Las acciones sensibles (usuarios, descuentos, despachos, liquidaciones) quedan en la tabla <code>auditoria</code>, consultable por el administrador.</td></tr>
+    <tr><td class="k">Rollback y respaldo</td><td>Correctivo</td><td>Instant Rollback de Vercel, <code>git revert</code> y respaldo de la base antes de cada migración (sección 7).</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. Responsables y autorizaciones</h2>
+  <p>Ordenex es un proyecto individual, así que una sola persona, <b>Fabian Camilo Rodríguez Díaz</b>, ocupa varios roles. Para que esto no anule los controles, cada rol se ejerce en un momento distinto, con su propia evidencia, y las reglas automáticas aplican igual para todos: ni siquiera el dueño del repositorio puede saltarse las verificaciones obligatorias.</p>
+  <table>
+    <tr><th style="width:19%">Rol</th><th style="width:17%">Quién</th><th style="width:34%">Responsabilidad</th><th>Autorización y permisos</th></tr>
+    <tr><td class="k">Desarrollador</td><td>Fabian Rodríguez</td><td>Programa en ramas, escribe migraciones, abre el pull request y corrige los fallos.</td><td>Escritura en ramas de trabajo. No puede publicar en <code>main</code> directamente.</td></tr>
+    <tr><td class="k">Integrador</td><td>GitHub Actions (automático), supervisado por Fabian</td><td>Obtiene, construye y empaqueta cada cambio.</td><td>Token de GitHub con permiso de solo lectura en CI; escritura solo en el flujo de Release. Sin claves de Supabase.</td></tr>
+    <tr><td class="k">Revisor de calidad</td><td>GitHub Actions + Fabian</td><td>Revisa los resultados de ESLint, TypeScript, auditoría y Gitleaks, y el código del pull request.</td><td>Puede marcar el PR como no apto; no puede omitir verificaciones.</td></tr>
+    <tr><td class="k">Tester (QA)</td><td>Fabian y un compañero revisor externo</td><td>Prueba el cambio en la vista previa con las cuentas demo de cada rol.</td><td>Acceso a la vista previa y a cuentas demo con datos ficticios. Sin acceso a GitHub, Vercel ni Supabase.</td></tr>
+    <tr><td class="k">Responsable de versión</td><td>Fabian Rodríguez</td><td>Decide qué entra a producción, fusiona en <code>main</code>, etiqueta la versión y mantiene el CHANGELOG.</td><td>Único autorizado para aprobar (merge) y crear etiquetas <code>v*</code>.</td></tr>
+    <tr><td class="k">Administrador de plataforma</td><td>Fabian Rodríguez</td><td>Administra Vercel, Supabase y las reglas del repositorio; aplica migraciones, rota claves y ejecuta rollbacks.</td><td>Dueño de las cuentas de Vercel y Supabase con verificación en dos pasos. Único con acceso a variables de entorno y claves.</td></tr>
+    <tr><td class="k">Administrador funcional</td><td>Cuenta <i>admin</i> de Ordenex</td><td>Gestiona usuarios, roles, topes y comisiones dentro de la aplicación.</td><td>Permisos de la aplicación; no tiene acceso a la infraestructura.</td></tr>
+  </table>
+
+  <div style="break-inside: avoid">
+  <h3>Matriz de autorizaciones por actividad</h3>
+  <p style="font-size:9.5pt">R = realiza · A = aprueba · C = consultado · I = informado</p>
+  <table>
+    <tr><th style="width:30%">Actividad</th><th>Desarrollador</th><th>Integrador</th><th>Revisor</th><th>Tester</th><th>Resp. versión</th><th>Admin. plataforma</th></tr>
+    <tr><td class="k">Publicar cambio (push y PR)</td><td>R</td><td>I</td><td>I</td><td></td><td>I</td><td></td></tr>
+    <tr><td class="k">Obtención y construcción</td><td>I</td><td>R</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="k">Validación</td><td>I</td><td>R</td><td>A</td><td></td><td>I</td><td></td></tr>
+    <tr><td class="k">Empaquetado y Release</td><td></td><td>R</td><td></td><td></td><td>A</td><td>I</td></tr>
+    <tr><td class="k">Pruebas en vista previa</td><td>C</td><td></td><td></td><td>R</td><td>I</td><td></td></tr>
+    <tr><td class="k">Aprobación a producción</td><td>I</td><td></td><td>C</td><td>C</td><td>A / R</td><td>I</td></tr>
+    <tr><td class="k">Migración de base de datos</td><td>R</td><td></td><td>C</td><td></td><td>A</td><td>R</td></tr>
+    <tr><td class="k">Rollback y recuperación</td><td>C</td><td></td><td></td><td>C</td><td>A</td><td>R</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>7. Procedimiento de recuperación</h2>
+  <p>El objetivo es volver a un estado sano en <b>menos de 15 minutos</b> cuando falla la aplicación, sin perder datos. Cada escenario tiene un responsable y pasos concretos.</p>
+
+  <h3>7.1 Falla en el pipeline o en pruebas</h3>
+  <p>No hay impacto en producción, porque el cambio no se fusionó. El desarrollador lee el registro del paso fallido en <i>Actions</i> (o el defecto anotado por el tester), corrige en la misma rama y vuelve a publicar; el pipeline se ejecuta de nuevo desde la etapa 1.</p>
+
+  <h3>7.2 Error en producción después de un despliegue</h3>
+  <ol>
+    <li><b>Detectar:</b> la verificación posterior, un reporte de un usuario o los registros de Vercel muestran el error.</li>
+    <li><b>Contener (inmediato):</b> en Vercel → <i>Deployments</i>, el administrador de plataforma usa <i>Instant Rollback</i> para devolver la producción al despliegue anterior. No requiere compilar de nuevo y tarda segundos.</li>
+    <li><b>Corregir el origen:</b> se crea un pull request con <code>git revert</code> del cambio defectuoso, que pasa por el pipeline normal. Así <code>main</code> vuelve a coincidir con lo que está en producción.</li>
+    <li><b>Registrar:</b> se documenta la causa en el pull request y en el CHANGELOG como versión de corrección (<code>v1.0.1</code>).</li>
+  </ol>
+
+  <h3>7.3 Migración de base de datos defectuosa</h3>
+  <ol>
+    <li><b>Antes de cada migración</b> se toma un respaldo del esquema y los datos (<code>supabase db dump</code> o <code>pg_dump</code>), guardado fuera del repositorio con la fecha y la versión.</li>
+    <li>Los scripts se escriben de forma <b>idempotente</b> (<code>create … if not exists</code>, <code>create or replace function</code>) y se ejecutan dentro de una transacción, de modo que un error a mitad deshace todo el script.</li>
+    <li>Si la migración se aplicó pero rompe la aplicación, primero se hace el rollback de la aplicación (7.2) y luego se ejecuta el script de reversa o se restaura el respaldo.</li>
+    <li>Como los datos actuales son ficticios, el estado de demostración también se puede reconstruir con <code>npm run sembrar-demo</code> y <code>npm run sembrar-comercial</code>.</li>
+  </ol>
+
+  <h3>7.4 Secreto expuesto</h3>
+  <ol>
+    <li>Gitleaks detiene el pipeline, o se descubre la exposición por otra vía.</li>
+    <li>El administrador de plataforma <b>rota la clave</b> en Supabase de inmediato: retirar el commit no basta, porque el historial y las copias del repositorio público la conservan.</li>
+    <li>Se actualiza la variable en Vercel y en <code>.env.local</code>, y se vuelve a desplegar.</li>
+    <li>Se revisa la tabla de auditoría y los registros de Supabase para detectar uso indebido en el intervalo.</li>
+  </ol>
+
+  <h3>7.5 Cuenta comprometida o datos de demostración alterados</h3>
+  <p>El administrador desactiva la cuenta desde la aplicación o restablece su contraseña. Para las cuentas demo, <code>npm run sembrar-demo</code> restablece su contraseña, rol, grupo y estado activo sin tocar el resto de los datos.</p>
+</section>
+
+<section class="diagrama-pag">
+  <h2>8. Diagrama del flujo</h2>
+  <p>El diagrama muestra el recorrido de un cambio desde el repositorio hasta producción, con el ambiente en el que ocurre cada etapa (franjas superiores), su responsable, sus controles, la decisión de aprobación o rechazo y la ruta de fallo y recuperación.</p>
+  <img src="diagrama-pipeline.svg" alt="Diagrama del pipeline de entrega y despliegue de Ordenex">
+  <p style="margin-top:8pt; font-size:9.5pt">Versión editable: <a href="https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FFabiancrd1995%2Fordenex%2Fmain%2Fdocs%2Fdiagrama-pipeline.drawio">abrir en diagrams.net</a> (ver sección 11).</p>
+</section>
+
+<section>
+  <h2>9. Conclusiones</h2>
+  <ul>
+    <li>El proceso inicial funcionaba para construir rápido, pero dependía de la disciplina de una sola persona: cualquier push a <code>main</code> llegaba a producción sin verificación. La propuesta convierte esas verificaciones manuales en etapas automáticas y obligatorias.</li>
+    <li>Separar el flujo en siete etapas, cada una con responsable, condición para avanzar y acción ante el fallo, hace que un error se detenga lo más temprano posible, donde corregirlo es más barato, y que nunca llegue a producción código que no compile, no pase las revisiones o contenga secretos.</li>
+    <li>La vista previa por pull request da un ambiente de pruebas real sin costo adicional, y la aprobación mediante merge deja evidencia de quién autorizó cada versión.</li>
+    <li>En un proyecto individual los roles se acumulan en una persona; distinguirlos por momento y por evidencia, y aplicar reglas que ni el dueño puede saltarse, mantiene el valor de los controles.</li>
+    <li>La recuperación está pensada antes de necesitarla: el rollback de Vercel, el <code>git revert</code> y el respaldo previo a cada migración permiten volver a un estado sano en minutos.</li>
+    <li>Como mejora siguiente queda separar la base de datos de pruebas en su propio proyecto de Supabase y agregar pruebas automatizadas de extremo a extremo por rol a la etapa de validación.</li>
+  </ul>
+
+  <h2 style="margin-top:22pt">10. Enlace al repositorio</h2>
+  <table>
+    <tr><td class="k">Repositorio</td><td><a href="https://github.com/Fabiancrd1995/ordenex">https://github.com/Fabiancrd1995/ordenex</a></td></tr>
+    <tr><td class="k">Ejecuciones del pipeline</td><td><a href="https://github.com/Fabiancrd1995/ordenex/actions">https://github.com/Fabiancrd1995/ordenex/actions</a></td></tr>
+    <tr><td class="k">Versión entregada</td><td><a href="https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.0.0">https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.0.0</a></td></tr>
+    <tr><td class="k">Aplicación en producción</td><td><a href="https://ordenex-three.vercel.app">https://ordenex-three.vercel.app</a></td></tr>
+    <tr><td class="k">Archivos del pipeline</td><td><code>.github/workflows/ci.yml</code>, <code>.github/workflows/release.yml</code>, <code>.github/dependabot.yml</code>, <code>.gitleaks.toml</code>, <code>CHANGELOG.md</code></td></tr>
+  </table>
+
+  <h2 style="margin-top:22pt">11. Enlace editable y público del diagrama</h2>
+  <table>
+    <tr><td class="k">Editable (diagrams.net)</td><td><a href="https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FFabiancrd1995%2Fordenex%2Fmain%2Fdocs%2Fdiagrama-pipeline.drawio">https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FFabiancrd1995%2Fordenex%2Fmain%2Fdocs%2Fdiagrama-pipeline.drawio</a></td></tr>
+    <tr><td class="k">Archivo fuente</td><td><a href="https://github.com/Fabiancrd1995/ordenex/blob/main/docs/diagrama-pipeline.drawio">https://github.com/Fabiancrd1995/ordenex/blob/main/docs/diagrama-pipeline.drawio</a></td></tr>
+  </table>
+  <p style="font-size:9.8pt">El enlace abre el diagrama en diagrams.net sin necesidad de cuenta; cualquier persona puede verlo, modificarlo y guardar su propia copia. El original se mantiene versionado en el repositorio junto con el código.</p>
+</section>
+
+</body>
+</html>

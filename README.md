@@ -20,7 +20,19 @@ Los permisos son granulares (`modulo.accion`) y cada rol es un paquete de permis
 - [x] **Fase 1** — Autenticación por usuario (sin correo), cambio obligatorio de clave temporal, usuarios, roles y permisos, grupos, configuración de la empresa (nombre, logo, eslogan) y auditoría.
 - [x] **Fase 2** — Productos e inventario (movimientos y stock mínimo), prospectos con historial de seguimiento, ficha del cliente con historial de órdenes, órdenes de venta con varios productos, descuento con aprobación cuando supera el tope del rol, cancelación con devolución de inventario y comprobante imprimible.
 - [x] **Fase 3** — Logística (alistar, despachar con transportadora y guía, entregar), topes de descuento por rol y campañas por grupo, comisiones causadas al entregar con liquidación, panel de KPIs (ventas, ticket, conversión, metas, tiempos de entrega) y reportes exportables a CSV.
-- [ ] **Fase 4** — Pipeline CI/CD y versión `v1.0.0`.
+- [x] **Fase 4** — Pipeline CI/CD con GitHub Actions, versión `v1.0.0` y documentación de entrega y despliegue.
+
+## Entrega y despliegue
+
+| Ambiente | Dónde | Cómo llega el código |
+|---|---|---|
+| Desarrollo | `npm run dev` en el equipo del desarrollador | Rama de trabajo `feature/…` o `fix/…` |
+| Pruebas | Vista previa de Vercel de cada pull request | Automático al abrir o actualizar el PR |
+| Producción | https://ordenex-three.vercel.app | Merge a `main` con el pipeline en verde |
+
+El pipeline (`.github/workflows/ci.yml`) corre en cada push y pull request: obtención (`npm ci`), construcción (`next build`), validación (ESLint, TypeScript, `npm audit`, Gitleaks) y empaquetado (`ordenex-<versión>-<commit>.tgz` con SHA-256). Al crear una etiqueta `vX.Y.Z` en `main`, `release.yml` valida de nuevo y publica el Release. Los cambios se registran en [`CHANGELOG.md`](CHANGELOG.md).
+
+Documentación completa: [`docs/propuesta-entrega-despliegue.pdf`](docs/propuesta-entrega-despliegue.pdf) · Diagrama editable: [`docs/diagrama-pipeline.drawio`](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FFabiancrd1995%2Fordenex%2Fmain%2Fdocs%2Fdiagrama-pipeline.drawio)
 
 ## Tecnologías
 
