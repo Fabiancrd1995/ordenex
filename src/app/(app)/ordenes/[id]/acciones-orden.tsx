@@ -1,18 +1,19 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Ban, Check, Printer, X } from "lucide-react";
+import { useAccion } from "@/components/avisos";
+import { FormularioConfirmado } from "@/components/confirmar";
 import { Aviso, Boton, Entrada } from "@/components/ui";
 import { cancelarOrden, resolverAprobacion } from "../acciones";
 
 export function PanelAprobacion({ id }: { id: string }) {
-  const [estado, accion, pendiente] = useActionState(resolverAprobacion, undefined);
+  const [estado, accion, pendiente] = useAccion(resolverAprobacion);
   return (
     <form action={accion} className="space-y-3">
       <input type="hidden" name="id" value={id} />
       <Entrada name="motivo" placeholder="Comentario (obligatorio si rechazas)" />
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       <div className="grid grid-cols-2 gap-2">
         <Boton type="submit" name="decision" value="aprobar" disabled={pendiente}>
           <Check className="h-4 w-4" /> Aprobar
@@ -27,7 +28,7 @@ export function PanelAprobacion({ id }: { id: string }) {
 
 export function PanelCancelar({ id }: { id: string }) {
   const [abierto, setAbierto] = useState(false);
-  const [estado, accion, pendiente] = useActionState(cancelarOrden, undefined);
+  const [estado, accion, pendiente] = useAccion(cancelarOrden);
   if (!abierto) {
     return (
       <Boton type="button" variante="fantasma" className="w-full" onClick={() => setAbierto(true)}>
@@ -36,21 +37,22 @@ export function PanelCancelar({ id }: { id: string }) {
     );
   }
   return (
-    <form
-      action={accion}
+    <FormularioConfirmado
+      accion={accion}
+      titulo="¿Cancelar esta orden?"
+      mensaje="Si ya descontó inventario, los productos se devolverán. Una orden cancelada no se puede reactivar."
+      confirmar="Sí, cancelar orden"
+      volver="No, conservarla"
+      peligro
       className="space-y-3"
-      onSubmit={(e) => {
-        if (!confirm("¿Cancelar la orden? Si ya descontó inventario, se devolverá.")) e.preventDefault();
-      }}
     >
       <input type="hidden" name="id" value={id} />
       <Entrada name="motivo" placeholder="Motivo de la cancelación" required />
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       <Boton type="submit" variante="peligro" className="w-full" disabled={pendiente}>
         <Ban className="h-4 w-4" /> Confirmar cancelación
       </Boton>
-    </form>
+    </FormularioConfirmado>
   );
 }
 

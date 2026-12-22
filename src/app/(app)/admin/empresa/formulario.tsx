@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Save } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, Boton, Campo, Entrada } from "@/components/ui";
 import type { Empresa } from "@/lib/empresa";
 import { guardarEmpresa } from "./acciones";
 
 export function FormularioEmpresa({ empresa }: { empresa: Empresa }) {
-  const [estado, accion, pendiente] = useActionState(guardarEmpresa, undefined);
+  const [estado, accion, pendiente] = useAccion(guardarEmpresa);
   const [vista, setVista] = useState<string | null>(empresa.logo_url);
   const [nombre, setNombre] = useState(empresa.nombre);
   const [eslogan, setEslogan] = useState(empresa.eslogan ?? "");
@@ -51,7 +52,6 @@ export function FormularioEmpresa({ empresa }: { empresa: Empresa }) {
           )}
         </div>
         {estado?.error && <Aviso>{estado.error}</Aviso>}
-        {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
         <Boton type="submit" disabled={pendiente}>
           <Save className="h-4 w-4" /> {pendiente ? "Guardando…" : "Guardar"}
         </Boton>

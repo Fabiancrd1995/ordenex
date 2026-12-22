@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
 import { Save } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, Boton, Campo, Entrada, Selector } from "@/components/ui";
 import { guardarGrupo } from "./acciones";
 
@@ -15,7 +15,7 @@ type Grupo = {
 };
 
 export function FormularioGrupo({ grupo, coordinadores }: { grupo?: Grupo; coordinadores: { id: string; nombre: string }[] }) {
-  const [estado, accion, pendiente] = useActionState(guardarGrupo, undefined);
+  const [estado, accion, pendiente] = useAccion(guardarGrupo, "Grupo guardado.");
   return (
     <form action={accion} className="space-y-4" key={grupo?.id ?? "nuevo"}>
       <input type="hidden" name="id" value={grupo?.id ?? ""} />

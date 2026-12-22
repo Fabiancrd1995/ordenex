@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { leerPagina, tramo } from "@/lib/paginas";
+import { Paginacion } from "@/components/paginacion";
 import { Boton, Encabezado, Entrada, Etiqueta, Selector, Tabla, Td, Th, TonoRol, Vacio } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Usuarios" };
@@ -33,19 +36,26 @@ export default async function Usuarios({ searchParams }: PageProps<"/admin/usuar
   const rol = typeof sp.rol === "string" ? sp.rol : "";
   const estado = typeof sp.estado === "string" ? sp.estado : "";
 
+  const pagina = leerPagina(sp.pagina);
+  const enlace = (n: number) =>
+    `/admin/usuarios?${new URLSearchParams({ ...(q ? { q } : {}), ...(rol ? { rol } : {}), ...(estado ? { estado } : {}), pagina: String(n) })}`;
+
   const supabase = await crearClienteServidor();
   let consulta = supabase
     .from("perfiles")
-    .select("id, usuario, nombre_completo, activo, debe_cambiar_clave, ultimo_ingreso, roles!inner(codigo, nombre), grupos!perfiles_grupo_fk(nombre)")
-    .order("nombre_completo");
+    .select("id, usuario, nombre_completo, activo, debe_cambiar_clave, ultimo_ingreso, roles!inner(codigo, nombre), grupos!perfiles_grupo_fk(nombre)", { count: "exact" })
+    .order("nombre_completo")
+    .order("id")
+    .range(...tramo(pagina));
   if (q) consulta = consulta.or(`nombre_completo.ilike.%${q.replace(/[%,()]/g, "")}%,usuario.ilike.%${q.replace(/[%,()]/g, "")}%`);
   if (rol) consulta = consulta.eq("roles.codigo", rol);
   if (estado) consulta = consulta.eq("activo", estado === "activos");
 
-  const [{ data }, { data: roles }] = await Promise.all([
+  const [{ data, count }, { data: roles }] = await Promise.all([
     consulta,
     supabase.from("roles").select("codigo, nombre").order("nombre"),
   ]);
+  if (pagina > 1 && !data?.length) redirect(enlace(1));
   const filas = (data ?? []) as unknown as Fila[];
 
   return (
@@ -130,6 +140,7 @@ export default async function Usuarios({ searchParams }: PageProps<"/admin/usuar
         </tbody>
       </Tabla>
       {filas.length === 0 && <Vacio>No hay usuarios que coincidan con el filtro.</Vacio>}
+      <Paginacion pagina={pagina} total={count ?? 0} enlace={enlace} />
     </>
   );
 }

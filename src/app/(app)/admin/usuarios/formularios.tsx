@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Check, Copy, KeyRound, Power, Save, UserPlus } from "lucide-react";
+import { useAccion } from "@/components/avisos";
+import { FormularioConfirmado } from "@/components/confirmar";
 import { Aviso, Boton, Campo, Entrada, Selector } from "@/components/ui";
 import {
   actualizarUsuario,
@@ -136,13 +138,12 @@ export function FormularioEditarUsuario({
   grupos: Opcion[];
   bloqueado: boolean;
 }) {
-  const [estado, accion, pendiente] = useActionState(actualizarUsuario, undefined);
+  const [estado, accion, pendiente] = useAccion(actualizarUsuario);
   return (
     <form action={accion} className="space-y-4">
       <input type="hidden" name="id" value={perfil.id} />
       <CamposPerfil roles={roles} grupos={grupos} perfil={perfil} bloqueado={bloqueado} />
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       {!bloqueado && (
         <Boton type="submit" disabled={pendiente}>
           <Save className="h-4 w-4" /> {pendiente ? "Guardando…" : "Guardar cambios"}
@@ -154,42 +155,39 @@ export function FormularioEditarUsuario({
 
 export function AccionesCuenta({ perfil, esUnoMismo }: { perfil: Perfil; esUnoMismo: boolean }) {
   const [estadoClave, accionClave, pendienteClave] = useActionState(restablecerClave, undefined);
-  const [estadoEstado, accionEstado, pendienteEstado] = useActionState(cambiarEstadoUsuario, undefined);
+  const [estadoEstado, accionEstado, pendienteEstado] = useAccion(cambiarEstadoUsuario);
   return (
     <div className="space-y-4">
-      <form
-        action={accionClave}
-        onSubmit={(e) => {
-          if (!confirm(`¿Restablecer la contraseña de ${perfil.usuario}? Se generará una nueva clave temporal.`)) e.preventDefault();
-        }}
+      <FormularioConfirmado
+        accion={accionClave}
+        titulo={`¿Restablecer la contraseña de ${perfil.usuario}?`}
+        mensaje="La contraseña actual dejará de servir. Se generará una clave temporal para que se la entregues."
+        confirmar="Restablecer"
       >
         <input type="hidden" name="id" value={perfil.id} />
         <Boton type="submit" variante="secundario" disabled={pendienteClave} className="w-full">
           <KeyRound className="h-4 w-4" /> Restablecer contraseña
         </Boton>
-      </form>
+      </FormularioConfirmado>
       {estadoClave?.error && <Aviso>{estadoClave.error}</Aviso>}
       <ClaveTemporal estado={estadoClave} />
 
       {!esUnoMismo && (
-        <form
-          action={accionEstado}
-          onSubmit={(e) => {
-            const msg = perfil.activo
-              ? `¿Desactivar a ${perfil.usuario}? No podrá ingresar hasta que lo actives de nuevo.`
-              : `¿Activar de nuevo a ${perfil.usuario}?`;
-            if (!confirm(msg)) e.preventDefault();
-          }}
+        <FormularioConfirmado
+          accion={accionEstado}
+          titulo={perfil.activo ? `¿Desactivar a ${perfil.usuario}?` : `¿Activar de nuevo a ${perfil.usuario}?`}
+          mensaje={perfil.activo ? "No podrá ingresar hasta que lo actives de nuevo. Sus órdenes y clientes se conservan." : "Podrá volver a ingresar con su usuario y contraseña."}
+          confirmar={perfil.activo ? "Desactivar" : "Activar"}
+          peligro={perfil.activo}
         >
           <input type="hidden" name="id" value={perfil.id} />
           <input type="hidden" name="activar" value={perfil.activo ? "0" : "1"} />
           <Boton type="submit" variante={perfil.activo ? "peligro" : "secundario"} disabled={pendienteEstado} className="w-full">
             <Power className="h-4 w-4" /> {perfil.activo ? "Desactivar cuenta" : "Activar cuenta"}
           </Boton>
-        </form>
+        </FormularioConfirmado>
       )}
       {estadoEstado?.error && <Aviso>{estadoEstado.error}</Aviso>}
-      {estadoEstado?.ok && <Aviso tono="exito">{estadoEstado.ok}</Aviso>}
     </div>
   );
 }
@@ -207,7 +205,7 @@ export function FormularioPermisosExtra({
   extra: string[];
   bloqueado: boolean;
 }) {
-  const [estado, accion, pendiente] = useActionState(guardarPermisosExtra, undefined);
+  const [estado, accion, pendiente] = useAccion(guardarPermisosExtra);
   const modulos = Object.groupBy(catalogo, (p) => p.modulo);
   return (
     <form action={accion} className="space-y-4">
@@ -241,7 +239,6 @@ export function FormularioPermisosExtra({
         ))}
       </div>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       {!bloqueado && (
         <Boton type="submit" disabled={pendiente}>
           <Save className="h-4 w-4" /> Guardar permisos adicionales

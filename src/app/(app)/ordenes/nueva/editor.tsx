@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, AreaTexto, Boton, Campo, Entrada, cx } from "@/components/ui";
 import { pesos } from "@/lib/formato";
 import { crearOrden } from "../acciones";
@@ -29,7 +30,7 @@ export function EditorOrden({
   productoSugerido: string | null;
 }) {
   const router = useRouter();
-  const [estado, accion, pendiente] = useActionState(crearOrden, undefined);
+  const [estado, accion, pendiente] = useAccion(crearOrden);
   const [lineas, setLineas] = useState<Linea[]>([
     { clave: 1, producto_id: productoSugerido ?? "", cantidad: 1, descuento_pct: 0 },
   ]);

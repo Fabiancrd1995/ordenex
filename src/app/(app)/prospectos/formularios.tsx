@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { ArrowRightLeft, MessageSquarePlus, Save, UserCheck, UserPlus } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, AreaTexto, Boton, Campo, Entrada, Selector } from "@/components/ui";
 import { ORIGENES, TIPOS_DOCUMENTO } from "@/lib/formato";
 import {
@@ -77,7 +78,7 @@ export function FormularioNuevoProspecto({
   puedeAsignar: boolean;
   yo: string;
 }) {
-  const [estado, accion, pendiente] = useActionState(crearProspecto, undefined);
+  const [estado, accion, pendiente] = useAccion(crearProspecto, "Prospecto registrado.");
   return (
     <form action={accion} className="space-y-4">
       <CamposProspecto productos={productos} />
@@ -105,7 +106,7 @@ export function FormularioNuevoProspecto({
 }
 
 export function FormularioEditarProspecto({ p, productos, bloqueado }: { p: Prospecto; productos: Opcion[]; bloqueado: boolean }) {
-  const [estado, accion, pendiente] = useActionState(actualizarProspecto, undefined);
+  const [estado, accion, pendiente] = useAccion(actualizarProspecto);
   return (
     <form action={accion} className="space-y-4">
       <input type="hidden" name="id" value={p.id} />
@@ -113,7 +114,6 @@ export function FormularioEditarProspecto({ p, productos, bloqueado }: { p: Pros
         <CamposProspecto p={p} productos={productos} />
       </fieldset>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       {!bloqueado && (
         <Boton type="submit" variante="secundario" disabled={pendiente}>
           <Save className="h-4 w-4" /> Guardar datos
@@ -124,7 +124,7 @@ export function FormularioEditarProspecto({ p, productos, bloqueado }: { p: Pros
 }
 
 export function FormularioActividad({ prospectoId }: { prospectoId: string }) {
-  const [estado, accion, pendiente] = useActionState(registrarActividad, undefined);
+  const [estado, accion, pendiente] = useAccion(registrarActividad);
   const [clave, setClave] = useState(0);
   return (
     <form
@@ -155,7 +155,7 @@ export function FormularioActividad({ prospectoId }: { prospectoId: string }) {
 }
 
 export function FormularioEstado({ id, actual }: { id: string; actual: string }) {
-  const [estado, accion, pendiente] = useActionState(cambiarEstadoProspecto, undefined);
+  const [estado, accion, pendiente] = useAccion(cambiarEstadoProspecto);
   const [sel, setSel] = useState(actual === "ganado" ? "en_negociacion" : actual);
   return (
     <form action={accion} className="space-y-3">
@@ -168,7 +168,6 @@ export function FormularioEstado({ id, actual }: { id: string; actual: string })
       </Selector>
       {sel === "perdido" && <Entrada name="motivo" placeholder="Motivo (precio, sin stock, compró en otro lado…)" required />}
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       <Boton type="submit" variante="secundario" disabled={pendiente} className="w-full">
         <ArrowRightLeft className="h-4 w-4" /> Cambiar estado
       </Boton>
@@ -177,7 +176,7 @@ export function FormularioEstado({ id, actual }: { id: string; actual: string })
 }
 
 export function FormularioAsignar({ id, vendedores, actual }: { id: string; vendedores: Opcion[]; actual: string | null }) {
-  const [estado, accion, pendiente] = useActionState(asignarProspecto, undefined);
+  const [estado, accion, pendiente] = useAccion(asignarProspecto);
   return (
     <form action={accion} className="space-y-3">
       <input type="hidden" name="id" value={id} />
@@ -192,7 +191,6 @@ export function FormularioAsignar({ id, vendedores, actual }: { id: string; vend
         ))}
       </Selector>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       <Boton type="submit" variante="secundario" disabled={pendiente} className="w-full">
         <UserCheck className="h-4 w-4" /> Asignar
       </Boton>
@@ -201,7 +199,7 @@ export function FormularioAsignar({ id, vendedores, actual }: { id: string; vend
 }
 
 export function FormularioConvertir({ p }: { p: Prospecto }) {
-  const [estado, accion, pendiente] = useActionState(convertirEnCliente, undefined);
+  const [estado, accion, pendiente] = useAccion(convertirEnCliente, "Prospecto convertido en cliente.");
   return (
     <form action={accion} className="space-y-4">
       <input type="hidden" name="prospecto_id" value={p.id} />

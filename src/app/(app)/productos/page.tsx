@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AlertTriangle, Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { pesos, terminoBusqueda } from "@/lib/formato";
+import { leerPagina, tramo } from "@/lib/paginas";
+import { Paginacion } from "@/components/paginacion";
 import { Boton, Encabezado, Entrada, Etiqueta, Selector, Tabla, Tarjeta, Td, Th, Vacio } from "@/components/ui";
 import { FormularioCategoria } from "./formularios";
 
@@ -28,25 +31,37 @@ export default async function Productos({ searchParams }: PageProps<"/productos"
   const q = terminoBusqueda(typeof sp.q === "string" ? sp.q : "");
   const cat = typeof sp.cat === "string" ? sp.cat : "";
   const filtro = typeof sp.filtro === "string" ? sp.filtro : "";
+  const pagina = leerPagina(sp.pagina);
 
   const supabase = await crearClienteServidor();
-  let consulta = supabase
-    .from("productos")
-    .select("id, sku, nombre, tipo, precio, stock, stock_minimo, activo, categorias(nombre)")
-    .order("nombre");
-  if (q) consulta = consulta.or(`nombre.ilike.%${q}%,sku.ilike.%${q}%`);
-  if (cat) consulta = consulta.eq("categoria_id", cat);
-  if (filtro === "servicios") consulta = consulta.eq("tipo", "servicio");
-  if (filtro === "inactivos") consulta = consulta.eq("activo", false);
-  else consulta = consulta.eq("activo", true);
+  const buscar = (columnas: string) => {
+    let c = supabase.from("productos").select(columnas, { count: "exact" }).order("nombre").order("id");
+    if (q) c = c.or(`nombre.ilike.%${q}%,sku.ilike.%${q}%`);
+    if (cat) c = c.eq("categoria_id", cat);
+    return c;
+  };
 
-  const [{ data }, { data: categorias }] = await Promise.all([
-    consulta,
+  // La API no compara dos columnas entre sí: el stock bajo se decide aquí con una consulta liviana.
+  const [{ data: existencias }, { data: categorias }] = await Promise.all([
+    buscar("id, stock, stock_minimo").eq("activo", true).eq("tipo", "bien"),
     supabase.from("categorias").select("id, nombre").order("nombre"),
   ]);
-  let filas = (data ?? []) as unknown as Fila[];
-  if (filtro === "bajo") filas = filas.filter((p) => p.tipo === "bien" && p.stock <= p.stock_minimo);
-  const bajos = (data as unknown as Fila[] | null)?.filter((p) => p.tipo === "bien" && p.stock <= p.stock_minimo).length ?? 0;
+  const bajos = ((existencias ?? []) as unknown as Pick<Fila, "id" | "stock" | "stock_minimo">[])
+    .filter((p) => p.stock <= p.stock_minimo)
+    .map((p) => p.id);
+
+  const [desde, hasta] = tramo(pagina);
+  const columnas = "id, sku, nombre, tipo, precio, stock, stock_minimo, activo, categorias(nombre)";
+  let consulta = buscar(columnas).eq("activo", filtro !== "inactivos");
+  if (filtro === "servicios") consulta = consulta.eq("tipo", "servicio");
+  consulta = filtro === "bajo" ? consulta.in("id", bajos.slice(desde, hasta + 1)) : consulta.range(desde, hasta);
+  const { data, count } = await consulta;
+
+  const enlace = (n: number) =>
+    `/productos?${new URLSearchParams({ ...(q ? { q } : {}), ...(cat ? { cat } : {}), ...(filtro ? { filtro } : {}), pagina: String(n) })}`;
+  if (pagina > 1 && !data?.length) redirect(enlace(1));
+  const filas = (data ?? []) as unknown as Fila[];
+  const total = filtro === "bajo" ? bajos.length : (count ?? 0);
 
   return (
     <>
@@ -64,17 +79,17 @@ export default async function Productos({ searchParams }: PageProps<"/productos"
         }
       />
 
-      {bajos > 0 && filtro !== "bajo" && (
+      {bajos.length > 0 && filtro !== "bajo" && (
         <Link
           href="/productos?filtro=bajo"
           className="mb-4 flex items-center gap-2 rounded-lg border border-alerta/30 bg-alerta/10 px-4 py-2.5 text-sm text-alerta hover:bg-alerta/15"
         >
-          <AlertTriangle className="h-4 w-4" /> {bajos} producto(s) en o por debajo del stock mínimo. Ver lista →
+          <AlertTriangle className="h-4 w-4" /> {bajos.length} producto(s) en o por debajo del stock mínimo. Ver lista →
         </Link>
       )}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_260px]">
-        <div>
+        <div className="min-w-0">
           <form className="mb-4 grid gap-3 sm:grid-cols-[1fr_200px_180px_auto]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-texto-tenue" />
@@ -140,6 +155,7 @@ export default async function Productos({ searchParams }: PageProps<"/productos"
             </tbody>
           </Tabla>
           {filas.length === 0 && <Vacio>No hay productos que coincidan.</Vacio>}
+          <Paginacion pagina={pagina} total={total} enlace={enlace} />
         </div>
 
         <Tarjeta titulo="Categorías">

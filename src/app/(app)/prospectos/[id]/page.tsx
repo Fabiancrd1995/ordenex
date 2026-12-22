@@ -89,7 +89,7 @@ export default async function DetalleProspecto({ params }: PageProps<"/prospecto
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Tarjeta titulo="Historial de seguimiento" descripcion="Cada contacto, cambio de estado y orden queda registrado.">
             {puedeEditar && !cerrado && (
               <div className="mb-6">
@@ -116,7 +116,7 @@ export default async function DetalleProspecto({ params }: PageProps<"/prospecto
           </Tarjeta>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {cliente ? (
             <Tarjeta titulo="Cliente">
               <p className="text-sm">

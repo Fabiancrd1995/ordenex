@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { PackagePlus, Plus, Save } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, AreaTexto, Boton, Campo, Entrada, Selector } from "@/components/ui";
 import { ajustarInventario, crearCategoria, guardarProducto } from "./acciones";
 
@@ -28,7 +29,7 @@ export function FormularioProducto({
   categorias: { id: string; nombre: string }[];
   puedeComision: boolean;
 }) {
-  const [estado, accion, pendiente] = useActionState(guardarProducto, undefined);
+  const [estado, accion, pendiente] = useAccion(guardarProducto, "Producto guardado.");
   const [tipo, setTipo] = useState(producto?.tipo ?? "bien");
   const [precio, setPrecio] = useState(Number(producto?.precio ?? 0));
   const [costo, setCosto] = useState(Number(producto?.costo ?? 0));
@@ -92,7 +93,7 @@ export function FormularioProducto({
 }
 
 export function FormularioCategoria() {
-  const [estado, accion, pendiente] = useActionState(crearCategoria, undefined);
+  const [estado, accion, pendiente] = useAccion(crearCategoria);
   return (
     <form action={accion} className="space-y-2">
       <div className="flex gap-2">
@@ -102,13 +103,12 @@ export function FormularioCategoria() {
         </Boton>
       </div>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
     </form>
   );
 }
 
 export function FormularioInventario({ productoId, stock }: { productoId: string; stock: number }) {
-  const [estado, accion, pendiente] = useActionState(ajustarInventario, undefined);
+  const [estado, accion, pendiente] = useAccion(ajustarInventario);
   const [tipo, setTipo] = useState("entrada");
   return (
     <form action={accion} className="space-y-3">
@@ -127,7 +127,6 @@ export function FormularioInventario({ productoId, stock }: { productoId: string
         <Entrada name="motivo" required placeholder="ej. Factura proveedor 123" />
       </Campo>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       <Boton type="submit" variante="secundario" disabled={pendiente} className="w-full">
         <PackagePlus className="h-4 w-4" /> Registrar movimiento
       </Boton>

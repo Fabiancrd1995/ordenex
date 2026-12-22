@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
+import { useAccion } from "@/components/avisos";
+import { FormularioConfirmado } from "@/components/confirmar";
 import { Aviso, Boton, Campo, Entrada } from "@/components/ui";
 import { crearRol, eliminarRol, guardarPermisosRol } from "./acciones";
 
 type Permiso = { codigo: string; modulo: string; descripcion: string };
 
 export function FormularioNuevoRol() {
-  const [estado, accion, pendiente] = useActionState(crearRol, undefined);
+  const [estado, accion, pendiente] = useAccion(crearRol, "Rol creado. Ahora elige sus permisos.");
   return (
     <form action={accion} className="space-y-3">
       <Campo etiqueta="Nombre del rol">
@@ -36,7 +37,7 @@ export function MatrizPermisos({
   catalogo: Permiso[];
   asignados: string[];
 }) {
-  const [estado, accion, pendiente] = useActionState(guardarPermisosRol, undefined);
+  const [estado, accion, pendiente] = useAccion(guardarPermisosRol);
   const modulos = Object.groupBy(catalogo, (p) => p.modulo);
   return (
     <form action={accion} className="space-y-5" key={rolId}>
@@ -67,7 +68,6 @@ export function MatrizPermisos({
         ))}
       </div>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       {!esAdmin && (
         <Boton type="submit" disabled={pendiente}>
           <Save className="h-4 w-4" /> {pendiente ? "Guardando…" : "Guardar permisos"}
@@ -78,13 +78,14 @@ export function MatrizPermisos({
 }
 
 export function BotonEliminarRol({ rolId, nombre }: { rolId: string; nombre: string }) {
-  const [estado, accion, pendiente] = useActionState(eliminarRol, undefined);
+  const [estado, accion, pendiente] = useAccion(eliminarRol, "Rol eliminado.");
   return (
-    <form
-      action={accion}
-      onSubmit={(e) => {
-        if (!confirm(`¿Eliminar el rol «${nombre}»?`)) e.preventDefault();
-      }}
+    <FormularioConfirmado
+      accion={accion}
+      titulo={`¿Eliminar el rol «${nombre}»?`}
+      mensaje="Se borrará junto con su lista de permisos. Esta acción no se puede deshacer."
+      confirmar="Eliminar rol"
+      peligro
       className="flex items-center gap-3"
     >
       <input type="hidden" name="rol_id" value={rolId} />
@@ -92,6 +93,6 @@ export function BotonEliminarRol({ rolId, nombre }: { rolId: string; nombre: str
       <Boton type="submit" variante="peligro" disabled={pendiente}>
         <Trash2 className="h-4 w-4" /> Eliminar rol
       </Boton>
-    </form>
+    </FormularioConfirmado>
   );
 }

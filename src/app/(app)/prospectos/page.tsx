@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { vendedoresAsignables, puedeVerEquipo } from "@/lib/comercial";
 import { ESTADOS_PROSPECTO, ORIGENES, fecha, terminoBusqueda } from "@/lib/formato";
+import { leerPagina, tramo } from "@/lib/paginas";
+import { Paginacion } from "@/components/paginacion";
 import { Boton, Encabezado, Entrada, Etiqueta, Selector, Tabla, Td, Th, Vacio, cx } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Prospectos" };
@@ -22,6 +25,8 @@ type Fila = {
   perfiles: { nombre_completo: string } | null;
 };
 
+const ABIERTOS = ["nuevo", "contactado", "en_negociacion"];
+
 export default async function Prospectos({ searchParams }: PageProps<"/prospectos">) {
   const sesion = await exigirPermiso("prospectos.ver_propios", "prospectos.ver_grupo", "prospectos.ver_todos");
   const equipo = puedeVerEquipo(sesion, "prospectos");
@@ -29,32 +34,39 @@ export default async function Prospectos({ searchParams }: PageProps<"/prospecto
   const q = terminoBusqueda(typeof sp.q === "string" ? sp.q : "");
   const estado = typeof sp.estado === "string" ? sp.estado : "abiertos";
   const vendedor = typeof sp.vendedor === "string" ? sp.vendedor : "";
+  const pagina = leerPagina(sp.pagina);
 
   const supabase = await crearClienteServidor();
-  let consulta = supabase
-    .from("prospectos")
-    .select("id, nombre, telefono, ciudad, origen, estado, creado_en, vendedor_id, productos(nombre), perfiles!prospectos_vendedor_id_fkey(nombre_completo)")
-    .order("creado_en", { ascending: false })
-    .limit(300);
-  if (q) consulta = consulta.or(`nombre.ilike.%${q}%,telefono.ilike.%${q}%,correo.ilike.%${q}%`);
-  if (vendedor === "sin") consulta = consulta.is("vendedor_id", null);
-  else if (vendedor) consulta = consulta.eq("vendedor_id", vendedor);
+  // Misma búsqueda para la lista y para los conteos de las pestañas.
+  const buscar = (columnas: string, soloContar = false) => {
+    let c = supabase.from("prospectos").select(columnas, { count: "exact", head: soloContar });
+    if (q) c = c.or(`nombre.ilike.%${q}%,telefono.ilike.%${q}%,correo.ilike.%${q}%`);
+    if (vendedor === "sin") c = c.is("vendedor_id", null);
+    else if (vendedor) c = c.eq("vendedor_id", vendedor);
+    return c;
+  };
+  let lista = buscar("id, nombre, telefono, ciudad, origen, estado, creado_en, vendedor_id, productos(nombre), perfiles!prospectos_vendedor_id_fkey(nombre_completo)");
+  if (estado === "abiertos") lista = lista.in("estado", ABIERTOS);
+  else if (estado !== "todos") lista = lista.eq("estado", estado);
 
-  const [{ data }, vendedores] = await Promise.all([consulta, equipo ? vendedoresAsignables(sesion) : Promise.resolve([])]);
-  const todas = (data ?? []) as unknown as Fila[];
-  const conteo = (e: string) => todas.filter((p) => p.estado === e).length;
-  const abiertos = todas.filter((p) => ["nuevo", "contactado", "en_negociacion"].includes(p.estado));
-  const filas = estado === "abiertos" ? abiertos : estado === "todos" ? todas : todas.filter((p) => p.estado === estado);
+  const estados = Object.keys(ESTADOS_PROSPECTO);
+  const [{ data }, vendedores, ...conteos] = await Promise.all([
+    lista.order("creado_en", { ascending: false }).order("id").range(...tramo(pagina)),
+    equipo ? vendedoresAsignables(sesion) : Promise.resolve([]),
+    ...estados.map((e) => buscar("id", true).eq("estado", e)),
+  ]);
+  const enlace = (e: string, n = 1) =>
+    `/prospectos?${new URLSearchParams({ ...(q ? { q } : {}), ...(vendedor ? { vendedor } : {}), estado: e, ...(n > 1 ? { pagina: String(n) } : {}) })}`;
+  if (pagina > 1 && !data?.length) redirect(enlace(estado));
+  const filas = (data ?? []) as unknown as Fila[];
+  const cuantos = new Map(estados.map((e, i) => [e, conteos[i].count ?? 0]));
+  const sumar = (xs: string[]) => xs.reduce((s, e) => s + (cuantos.get(e) ?? 0), 0);
 
   const pestanas = [
-    { k: "abiertos", t: "Abiertos", n: abiertos.length },
-    ...Object.entries(ESTADOS_PROSPECTO).map(([k, v]) => ({ k, t: v.texto, n: conteo(k) })),
-    { k: "todos", t: "Todos", n: todas.length },
+    { k: "abiertos", t: "Abiertos", n: sumar(ABIERTOS) },
+    ...Object.entries(ESTADOS_PROSPECTO).map(([k, v]) => ({ k, t: v.texto, n: cuantos.get(k) ?? 0 })),
+    { k: "todos", t: "Todos", n: sumar(estados) },
   ];
-  const enlace = (cambios: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(q ? { q } : {}), ...(vendedor ? { vendedor } : {}), estado, ...cambios });
-    return `/prospectos?${p}`;
-  };
 
   return (
     <>
@@ -76,7 +88,7 @@ export default async function Prospectos({ searchParams }: PageProps<"/prospecto
         {pestanas.map((p) => (
           <Link
             key={p.k}
-            href={enlace({ estado: p.k })}
+            href={enlace(p.k)}
             className={cx(
               "rounded-lg border px-3 py-1.5 text-sm transition",
               estado === p.k ? "border-primario/50 bg-primario/15 text-texto" : "border-borde text-texto-suave hover:border-borde-fuerte",
@@ -147,6 +159,7 @@ export default async function Prospectos({ searchParams }: PageProps<"/prospecto
         </tbody>
       </Tabla>
       {filas.length === 0 && <Vacio>No hay prospectos en esta vista.</Vacio>}
+      <Paginacion pagina={pagina} total={pestanas.find((p) => p.k === estado)?.n ?? 0} enlace={(n) => enlace(estado, n)} />
     </>
   );
 }
