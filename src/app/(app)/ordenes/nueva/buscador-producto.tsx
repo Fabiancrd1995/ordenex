@@ -130,7 +130,7 @@ export function BuscadorProducto({
             id={idLista}
             role="listbox"
             style={{ top: pos.top, left: pos.left, width: pos.width }}
-            className="fixed z-50 max-h-72 overflow-y-auto rounded-lg border border-borde-fuerte bg-superficie-2 py-1 text-sm shadow-xl shadow-black/40"
+            className="fixed z-50 max-h-72 overflow-y-auto rounded-lg border border-borde-fuerte bg-superficie-2 py-1 text-sm shadow-xl shadow-sombra"
             onMouseDown={(e) => e.preventDefault()}
           >
             {resultados.length === 0 && <li className="px-3 py-2 text-texto-tenue">Sin resultados para «{texto}».</li>}

@@ -1,8 +1,8 @@
 // Gráficas ligeras en HTML/CSS (sin librerías). Una sola serie por gráfica, un solo color
-// validado contra la superficie oscura; los valores van en tinta de texto y cada barra
+// (el de la marca, ajustado al tema); los valores van en tinta de texto y cada barra
 // muestra su dato al pasar el mouse.
 
-const COLOR = "#6b78f0";
+const COLOR = "var(--color-primario-claro)";
 
 type Dato = { etiqueta: string; valor: number; n?: number };
 

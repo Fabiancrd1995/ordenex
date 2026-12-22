@@ -18,7 +18,7 @@ export default async function PaginaCambiarClave() {
         <div className="mb-6 flex flex-col items-center text-center">
           <LogoEmpresa empresa={empresa} className="h-12 w-12 rounded-xl" />
         </div>
-        <div className="rounded-2xl border border-borde bg-superficie/90 p-6 shadow-2xl shadow-black/40">
+        <div className="rounded-2xl border border-borde bg-superficie/90 p-6 shadow-2xl shadow-sombra">
           <h1 className="text-base font-semibold">Hola, {sesion.nombre.split(" ")[0]}</h1>
           <p className="mb-5 mt-1 text-sm text-texto-suave">
             Por seguridad debes cambiar la contraseña temporal antes de continuar.

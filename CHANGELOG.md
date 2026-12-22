@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.2.0] - 2026-12-22
+
+### Agregado
+- Apariencia de la empresa en Administración → Empresa: seis temas de fondo (Azul noche, Grafito, Bosque, Vino, Amarillo y Claro) y color de marca, con vista previa antes de guardar y opción de restablecer. Se aplica a todo el equipo y a la pantalla de ingreso.
+- Migración `supabase/005_apariencia.sql` (columnas `tema` y `color_marca` en `empresa`).
+
 ## [1.1.0] - 2026-12-22
 
 Mejoras en el formulario de nueva orden a partir de sugerencias de uso.
@@ -42,5 +48,6 @@ Primera versión estable, entregada con su pipeline de integración y despliegue
 ### Agregado
 - Autenticación por usuario, cambio obligatorio de clave temporal, usuarios, roles, permisos, grupos, marca de la empresa y auditoría.
 
+[1.2.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.0.0

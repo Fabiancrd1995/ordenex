@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { autorizarAccion, registrarAuditoria } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { TEMAS, type CodigoTema } from "@/lib/tema";
 import { primerError, textoOpcional } from "@/lib/validaciones";
 
 export type EstadoEmpresa = { error?: string; ok?: string } | undefined;
@@ -55,6 +56,32 @@ export async function guardarEmpresa(_: EstadoEmpresa, f: FormData): Promise<Est
     await registrarAuditoria(sesion.id, "configurar_empresa", "empresa", "1", { ...r.data, logo: "logo_url" in cambios });
     revalidatePath("/", "layout");
     return { ok: "Datos de la empresa actualizados." };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+const esquemaApariencia = z.object({
+  tema: z.enum(Object.keys(TEMAS) as [CodigoTema, ...CodigoTema[]], "Elige un tema de la lista"),
+  color_marca: z
+    .string()
+    .toLowerCase()
+    .regex(/^(#[0-9a-f]{6})?$/, "El color de marca no es válido")
+    .transform((v) => v || null),
+});
+
+export async function guardarApariencia(_: EstadoEmpresa, f: FormData): Promise<EstadoEmpresa> {
+  try {
+    const sesion = await autorizarAccion("empresa.configurar");
+    const r = esquemaApariencia.safeParse({ tema: f.get("tema"), color_marca: f.get("color_marca") ?? "" });
+    if (!r.success) return { error: primerError(r.error) };
+    const supabase = await crearClienteServidor();
+    const { error } = await supabase.from("empresa").update(r.data).eq("id", 1);
+    if (error) return { error: "No se pudo guardar la apariencia: " + error.message };
+
+    await registrarAuditoria(sesion.id, "configurar_apariencia", "empresa", "1", r.data);
+    revalidatePath("/", "layout");
+    return { ok: "Apariencia guardada. El equipo la verá al cargar la página." };
   } catch (e) {
     return { error: (e as Error).message };
   }
