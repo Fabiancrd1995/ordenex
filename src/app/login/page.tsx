@@ -17,7 +17,7 @@ export default async function PaginaLogin() {
           {empresa.eslogan && <p className="mt-1 text-sm text-texto-suave">{empresa.eslogan}</p>}
         </div>
 
-        <div className="rounded-2xl border border-borde bg-superficie/90 p-6 shadow-2xl shadow-black/40 backdrop-blur">
+        <div className="rounded-2xl border border-borde bg-superficie/90 p-6 shadow-2xl shadow-sombra backdrop-blur">
           <h2 className="text-base font-semibold">Ingresa a tu cuenta</h2>
           <p className="mb-5 mt-1 text-sm text-texto-suave">Usa el usuario que te asignó el administrador.</p>
           <FormularioIngreso />

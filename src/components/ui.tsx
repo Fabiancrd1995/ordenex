@@ -8,11 +8,11 @@ type Variante = "primario" | "secundario" | "fantasma" | "peligro";
 
 const estilosBoton: Record<Variante, string> = {
   primario:
-    "degradado-marca text-white shadow-lg shadow-primario/20 hover:brightness-110 disabled:opacity-60",
+    "degradado-marca text-sobre-marca shadow-lg shadow-primario/20 hover:brightness-110 disabled:opacity-60",
   secundario:
     "bg-superficie-3 text-texto border border-borde-fuerte hover:bg-borde disabled:opacity-60",
   fantasma: "text-texto-suave hover:bg-superficie-3 hover:text-texto",
-  peligro: "bg-peligro/15 text-peligro border border-peligro/30 hover:bg-peligro/25",
+  peligro: "tinte-peligro text-peligro border border-peligro/30 hover:brightness-110",
 };
 
 export function Boton({
@@ -102,12 +102,12 @@ export function Tarjeta({
 type Tono = "neutro" | "primario" | "exito" | "alerta" | "peligro" | "violeta" | "info";
 const tonos: Record<Tono, string> = {
   neutro: "bg-superficie-3 text-texto-suave border-borde-fuerte",
-  primario: "bg-primario/15 text-primario-claro border-primario/30",
-  violeta: "bg-violeta/15 text-violeta-claro border-violeta/30",
-  exito: "bg-exito/15 text-exito border-exito/30",
-  alerta: "bg-alerta/15 text-alerta border-alerta/30",
-  peligro: "bg-peligro/15 text-peligro border-peligro/30",
-  info: "bg-info/15 text-info border-info/30",
+  primario: "tinte-primario text-primario-claro border-primario/30",
+  violeta: "tinte-violeta text-violeta-claro border-violeta/30",
+  exito: "tinte-exito text-exito border-exito/30",
+  alerta: "tinte-alerta text-alerta border-alerta/30",
+  peligro: "tinte-peligro text-peligro border-peligro/30",
+  info: "tinte-info text-info border-info/30",
 };
 
 export function Etiqueta({ tono = "neutro", children }: { tono?: Tono; children: ReactNode }) {
@@ -148,7 +148,7 @@ export function Encabezado({
 
 export function Tabla({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-borde">
+    <div className="overflow-x-auto rounded-xl border border-borde bg-(--base-clara)">
       <table className="w-full text-left text-sm">{children}</table>
     </div>
   );

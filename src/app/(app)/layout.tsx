@@ -35,7 +35,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
             <div className="flex items-center gap-3">
               <Link
                 href="/perfil"
-                className="degradado-marca flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+                className="degradado-marca flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-sobre-marca"
                 title="Mi perfil"
               >
                 {iniciales}

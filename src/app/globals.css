@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Paleta Ordenex: azul noche + índigo/violeta sobrio, pensada para trabajo prolongado. */
+/* Paleta original de Ordenex. El layout la reemplaza con la apariencia que elija la empresa (src/lib/tema.ts). */
 @theme {
   --color-fondo: #090d18;
   --color-superficie: #10162a;
@@ -18,7 +18,9 @@
   --color-primario-oscuro: #3a44ad;
   --color-violeta: #6b46c1;
   --color-violeta-claro: #8b6ae0;
-  --color-azul: #2f5fd0;
+
+  --color-sobre-marca: #ffffff;
+  --color-sombra: rgb(0 0 0 / 0.4);
 
   --color-exito: #2ea676;
   --color-alerta: #d6a23d;
@@ -31,6 +33,12 @@
 
 :root {
   color-scheme: dark;
+  --base-clara: transparent;
+  --marca-1: #2f5fd0;
+  --marca-2: #4f5bd5;
+  --marca-3: #6b46c1;
+  --texto-marca-1: #7c9bf0;
+  --texto-marca-2: #a487e8;
 }
 
 body {
@@ -40,20 +48,40 @@ body {
 
 /* Degradado de marca para acentos (botón principal, elemento activo, logotipo) */
 .degradado-marca {
-  background-image: linear-gradient(135deg, var(--color-azul) 0%, var(--color-primario) 50%, var(--color-violeta) 100%);
+  background-image: linear-gradient(135deg, var(--marca-1) 0%, var(--marca-2) 50%, var(--marca-3) 100%);
 }
 .texto-degradado {
-  background-image: linear-gradient(135deg, #7c9bf0 0%, #8b8ff0 45%, #a487e8 100%);
+  background-image: linear-gradient(135deg, var(--texto-marca-1), var(--texto-marca-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
+/* Fondos teñidos de etiquetas y avisos. En los temas claros se apoyan en la superficie y no en el fondo de la página. */
+.tinte-primario {
+  background-color: color-mix(in srgb, var(--color-primario) 15%, var(--base-clara));
+}
+.tinte-violeta {
+  background-color: color-mix(in srgb, var(--color-violeta) 15%, var(--base-clara));
+}
+.tinte-exito {
+  background-color: color-mix(in srgb, var(--color-exito) 15%, var(--base-clara));
+}
+.tinte-alerta {
+  background-color: color-mix(in srgb, var(--color-alerta) 15%, var(--base-clara));
+}
+.tinte-peligro {
+  background-color: color-mix(in srgb, var(--color-peligro) 15%, var(--base-clara));
+}
+.tinte-info {
+  background-color: color-mix(in srgb, var(--color-info) 15%, var(--base-clara));
+}
+
 /* Fondo sutil de la pantalla de ingreso */
 .fondo-ingreso {
   background:
-    radial-gradient(60rem 40rem at 10% -10%, rgba(47, 95, 208, 0.18), transparent 60%),
-    radial-gradient(50rem 35rem at 110% 110%, rgba(107, 70, 193, 0.16), transparent 60%),
+    radial-gradient(60rem 40rem at 10% -10%, color-mix(in srgb, var(--marca-1) 18%, transparent), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 110%, color-mix(in srgb, var(--marca-3) 16%, transparent), transparent 60%),
     var(--color-fondo);
 }
 

@@ -1,5 +1,8 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { obtenerEmpresa } from "@/lib/empresa";
+import { variablesTema } from "@/lib/tema";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -10,9 +13,10 @@ export const metadata: Metadata = {
   description: "Ordenex: control de prospectos, órdenes de venta, logística y comisiones.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { tema, color_marca } = await obtenerEmpresa();
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} style={variablesTema(tema, color_marca) as CSSProperties}>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );
