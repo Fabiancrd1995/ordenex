@@ -3,9 +3,10 @@
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
-import { Aviso, AreaTexto, Boton, Campo, Entrada, Selector, cx } from "@/components/ui";
+import { Aviso, AreaTexto, Boton, Campo, Entrada, cx } from "@/components/ui";
 import { pesos } from "@/lib/formato";
 import { crearOrden } from "../acciones";
+import { BuscadorProducto } from "./buscador-producto";
 
 export type ProductoVenta = { id: string; sku: string; nombre: string; tipo: string; precio: number; stock: number; categoria: string | null; campana: { nombre: string; pct: number } | null };
 type Linea = { clave: number; producto_id: string; cantidad: number; descuento_pct: number };
@@ -52,8 +53,6 @@ export function EditorOrden({
   const actualizar = (clave: number, cambios: Partial<Linea>) =>
     setLineas((ls) => ls.map((l) => (l.clave === clave ? { ...l, ...cambios } : l)));
 
-  const porCategoria = Object.groupBy(productos, (p) => p.categoria ?? "Sin categoría");
-
   return (
     <form action={accion} className="space-y-6">
       <input type="hidden" name="cliente_id" value={clienteId} />
@@ -65,14 +64,15 @@ export function EditorOrden({
       />
 
       <div className="overflow-x-auto rounded-xl border border-borde">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[860px] text-sm">
           <thead>
             <tr className="bg-superficie-2 text-left text-xs uppercase tracking-wide text-texto-tenue">
               <th className="px-3 py-2.5">Producto o servicio</th>
-              <th className="w-24 px-3 py-2.5 text-right">Cant.</th>
-              <th className="w-32 px-3 py-2.5 text-right">Precio</th>
+              <th className="w-20 px-3 py-2.5 text-right">Stock</th>
+              <th className="w-20 px-3 py-2.5 text-right">Cant.</th>
+              <th className="w-28 px-3 py-2.5 text-right">Precio</th>
               <th className="w-24 px-3 py-2.5 text-right">Desc. %</th>
-              <th className="w-36 px-3 py-2.5 text-right">Total</th>
+              <th className="w-32 px-3 py-2.5 text-right">Total</th>
               <th className="w-10" />
             </tr>
           </thead>
@@ -80,18 +80,7 @@ export function EditorOrden({
             {calc.map((l) => (
               <tr key={l.clave} className="border-t border-borde/60 align-top">
                 <td className="px-3 py-2.5">
-                  <Selector value={l.producto_id} onChange={(e) => actualizar(l.clave, { producto_id: e.target.value })} required>
-                    <option value="">Selecciona…</option>
-                    {Object.entries(porCategoria).map(([cat, lista]) => (
-                      <optgroup key={cat} label={cat}>
-                        {lista!.map((p) => (
-                          <option key={p.id} value={p.id} disabled={p.tipo === "bien" && p.stock === 0}>
-                            {p.nombre} {p.tipo === "bien" ? `(stock ${p.stock})` : "(servicio)"}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </Selector>
+                  <BuscadorProducto productos={productos} valor={l.producto_id} onElegir={(id) => actualizar(l.clave, { producto_id: id })} />
                   {l.sinStock && <p className="mt-1 text-xs text-peligro">Solo hay {l.p?.stock} en stock.</p>}
                   {l.p?.campana && !l.excede && (
                     <p className="mt-1 text-xs text-exito">
@@ -106,8 +95,19 @@ export function EditorOrden({
                 </td>
                 <td className="px-3 py-2.5">
                   <Entrada
+                    readOnly
+                    tabIndex={-1}
+                    aria-label="Stock disponible"
+                    title={l.p?.tipo === "bien" ? "Unidades disponibles en inventario" : "S = servicio: no maneja inventario"}
+                    value={l.p ? (l.p.tipo === "bien" ? l.p.stock : "S") : ""}
+                    className={cx("cursor-default text-right tabular-nums text-texto-suave", l.sinStock && "border-peligro text-peligro")}
+                  />
+                </td>
+                <td className="px-3 py-2.5">
+                  <Entrada
                     type="number"
                     min={1}
+                    max={l.p?.tipo === "bien" ? l.p.stock : undefined}
                     value={l.cantidad}
                     onChange={(e) => actualizar(l.clave, { cantidad: Math.max(0, parseInt(e.target.value) || 0) })}
                     className="text-right"

@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.1.0] - 2026-12-22
+
+Mejoras en el formulario de nueva orden a partir de sugerencias de uso.
+
+### Agregado
+- Buscador de productos por SKU o por nombre, sin distinguir tildes ni mayúsculas, con el SKU antes del nombre y los agotados marcados.
+- Casilla «Stock» junto a la cantidad: se marca en rojo si la cantidad supera lo disponible y muestra «S» en los servicios.
+
+### Cambiado
+- El nombre del producto ya no incluye el stock, y la cantidad tiene como máximo las unidades disponibles.
+
 ## [1.0.0] - 2026-12-12
 
 Primera versión estable, entregada con su pipeline de integración y despliegue.
@@ -31,4 +42,5 @@ Primera versión estable, entregada con su pipeline de integración y despliegue
 ### Agregado
 - Autenticación por usuario, cambio obligatorio de clave temporal, usuarios, roles, permisos, grupos, marca de la empresa y auditoría.
 
+[1.1.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.0.0
