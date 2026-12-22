@@ -114,3 +114,109 @@ export function Meta({ nombre, vendido, meta, formato }: { nombre: string; vendi
     </div>
   );
 }
+
+/** Ventas acumuladas del mes (línea continua) frente al mes anterior (línea punteada). */
+export function AcumuladoMes({
+  actual,
+  anterior,
+  dias,
+  nombres,
+  formato,
+}: {
+  actual: number[]; // acumulado por día, hasta hoy
+  anterior: number[]; // acumulado por día, mes completo
+  dias: number; // días del mes en curso
+  nombres: { actual: string; anterior: string };
+  formato: (v: number) => string;
+}) {
+  const n = Math.max(dias, anterior.length);
+  const max = Math.max(...actual, ...anterior, 0);
+  if (max === 0) return <p className="py-10 text-center text-sm text-texto-tenue">Aún no hay ventas este mes ni el anterior.</p>;
+  const x = (i: number) => ((i + 0.5) / n) * 100;
+  const y = (v: number) => 100 - (v / max) * 100;
+  const puntos = (serie: number[]) => serie.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+  const hoy = actual.length - 1;
+  return (
+    <figure
+      role="img"
+      aria-label={`Ventas acumuladas. ${nombres.actual}: ${formato(actual[hoy] ?? 0)} al día ${actual.length}. ${nombres.anterior}: ${formato(anterior.at(-1) ?? 0)} en todo el mes.`}
+    >
+      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-texto-suave">
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 border-t-2" style={{ borderColor: COLOR }} /> {nombres.actual}
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="w-5 border-t-2 border-dashed border-texto-tenue" /> {nombres.anterior}
+          {!anterior.some((v) => v > 0) && " (sin ventas)"}
+        </span>
+      </div>
+      <div className="flex gap-2">
+        <div className="flex h-52 shrink-0 flex-col justify-between text-right text-[10px] tabular-nums text-texto-tenue">
+          <span className="-translate-y-1/2">{formato(max)}</span>
+          <span>{formato(max / 2)}</span>
+          <span className="translate-y-1/2">0</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="relative h-52 border-b border-borde-fuerte">
+            <div className="absolute inset-x-0 top-0 border-t border-dashed border-borde" />
+            <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-borde" />
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+              <polyline
+                points={puntos(anterior)}
+                fill="none"
+                stroke="var(--color-texto-tenue)"
+                strokeWidth={2}
+                strokeDasharray="5 4"
+                vectorEffect="non-scaling-stroke"
+              />
+              <polyline
+                points={puntos(actual)}
+                fill="none"
+                stroke={COLOR}
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            {hoy >= 0 && (
+              <span
+                className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-superficie"
+                style={{ left: `${x(hoy)}%`, top: `${y(actual[hoy])}%`, background: COLOR }}
+              />
+            )}
+            <div className="absolute inset-0 flex">
+              {Array.from({ length: n }, (_, i) => (
+                <div key={i} className="group relative flex-1">
+                  <div className="absolute inset-y-0 left-1/2 hidden border-l border-borde-fuerte group-hover:block" />
+                  <div
+                    className={`pointer-events-none absolute top-2 z-10 hidden whitespace-nowrap rounded-md border border-borde-fuerte bg-superficie-3 px-2.5 py-1.5 text-xs text-texto shadow-lg group-hover:block ${i < n / 2 ? "left-full ml-1" : "right-full mr-1"}`}
+                  >
+                    <div className="mb-0.5 text-texto-suave">Hasta el día {i + 1}</div>
+                    {i <= hoy && (
+                      <div className="tabular-nums">
+                        {nombres.actual}: <span className="font-semibold">{formato(actual[i])}</span>
+                      </div>
+                    )}
+                    {i < anterior.length && (
+                      <div className="tabular-nums">
+                        {nombres.anterior}: <span className="font-semibold">{formato(anterior[i])}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-1 flex text-[10px] tabular-nums text-texto-tenue">
+            {Array.from({ length: n }, (_, i) => (
+              <span key={i} className="w-0 flex-1 text-center">
+                {i === 0 || ((i + 1) % 5 === 0 && i + 1 <= 30) ? i + 1 : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}

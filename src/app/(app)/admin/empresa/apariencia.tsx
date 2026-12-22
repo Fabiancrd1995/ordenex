@@ -32,7 +32,7 @@ export function FormularioApariencia({ temaGuardado, colorGuardado }: { temaGuar
 
       <div role="group" aria-label="Tema de fondo">
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-texto-suave">Tema de fondo</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <div className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
           {(Object.keys(TEMAS) as CodigoTema[]).map((codigo) => {
             const t = TEMAS[codigo];
             const v = variablesTema(codigo, color);

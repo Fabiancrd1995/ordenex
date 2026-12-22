@@ -174,3 +174,27 @@ export async function cargarReporte(sesion: Sesion, f: Filtro) {
     metas,
   };
 }
+
+/** Ventas de un rango, resumidas por día local. Consulta liviana para comparar periodos en el inicio. */
+export async function ventasPorDia(sesion: Sesion, f: Pick<Filtro, "desde" | "hasta">) {
+  const supabase = await crearClienteServidor();
+  let q = supabase
+    .from("ordenes")
+    .select("total, creado_en")
+    .in("estado", ESTADOS_VENTA)
+    .gte("creado_en", inicioDia(f.desde))
+    .lt("creado_en", inicioDia(sumarDias(f.hasta, 1)))
+    .limit(5000);
+  if (alcanceReportes(sesion) === "propio") q = q.eq("vendedor_id", sesion.id);
+  const { data } = await q;
+
+  const dias = new Map<string, { valor: number; ordenes: number }>();
+  for (let d = f.desde; d <= f.hasta; d = sumarDias(d, 1)) dias.set(d, { valor: 0, ordenes: 0 });
+  for (const o of data ?? []) {
+    const dia = dias.get(local(o.creado_en));
+    if (!dia) continue;
+    dia.valor += Number(o.total);
+    dia.ordenes += 1;
+  }
+  return [...dias.values()];
+}

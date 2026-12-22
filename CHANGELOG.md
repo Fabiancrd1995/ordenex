@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.3.0] - 2026-12-22
+
+### Agregado
+- Inicio renovado: ventas, órdenes y ticket del mes comparados con los mismos días del mes anterior, avance de la meta, gráfica de ventas acumuladas, pendientes por atender, últimas órdenes, productos con poco stock y botones rápidos. Cada rol ve solo lo que le permiten sus permisos.
+
+### Cambiado
+- Los temas de fondo quedan en tres: Original (azul noche), Grafito y Claro. Si la empresa tenía guardado uno de los retirados, se muestra el Original.
+
+### Eliminado
+- Temas Bosque, Vino y Amarillo; la hoja de ruta por fases y la tarjeta «Mi cuenta» del inicio (los datos siguen en Mi perfil).
+
 ## [1.2.0] - 2026-12-22
 
 ### Agregado
@@ -48,6 +59,7 @@ Primera versión estable, entregada con su pipeline de integración y despliegue
 ### Agregado
 - Autenticación por usuario, cambio obligatorio de clave temporal, usuarios, roles, permisos, grupos, marca de la empresa y auditoría.
 
+[1.3.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.0.0
