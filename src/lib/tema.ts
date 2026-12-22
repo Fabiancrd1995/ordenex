@@ -14,8 +14,8 @@ type Base = {
 
 export const TEMAS = {
   "azul-noche": {
-    nombre: "Azul noche",
-    descripcion: "El original",
+    nombre: "Original",
+    descripcion: "Azul noche",
     claro: false,
     marca: "#4f5bd5",
     fondo: "#090d18",
@@ -32,36 +32,6 @@ export const TEMAS = {
     superficies: ["#17181b", "#1f2124", "#292b2f"],
     bordes: ["#34373c", "#4a4e55"],
     textos: ["#ececee", "#b8bbc1", "#989ca4"],
-  },
-  bosque: {
-    nombre: "Bosque",
-    descripcion: "Verde oscuro",
-    claro: false,
-    marca: "#1b7a50",
-    fondo: "#07130e",
-    superficies: ["#0d1d16", "#13291f", "#1b3629"],
-    bordes: ["#24473a", "#356351"],
-    textos: ["#e2f0e8", "#adc6ba", "#8cab9c"],
-  },
-  vino: {
-    nombre: "Vino",
-    descripcion: "Rojo sobrio",
-    claro: false,
-    marca: "#b8325a",
-    fondo: "#170a0e",
-    superficies: ["#221016", "#2e1720", "#3c1f2b"],
-    bordes: ["#50293a", "#713c53"],
-    textos: ["#f5e6ea", "#d3b5be", "#b8959f"],
-  },
-  amarillo: {
-    nombre: "Amarillo",
-    descripcion: "Fuerte y llamativo",
-    claro: true,
-    marca: "#1e3a8a",
-    fondo: "#ffd21f",
-    superficies: ["#fffdf2", "#fff6cf", "#ffeb99"],
-    bordes: ["#ecd06a", "#c9a52a"],
-    textos: ["#231c05", "#4a3d0f", "#5b4c15"],
   },
   claro: {
     nombre: "Claro",
