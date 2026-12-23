@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.6.0] - 2026-12-22
+
+### Agregado
+- Buscador general de órdenes, clientes, prospectos y productos desde cualquier pantalla: casilla en el menú, `Ctrl + K` o la lupa en celular. Cada persona encuentra solo lo que su rol le permite ver.
+
+### Cambiado
+- La lista de órdenes también busca por número de guía.
+- Los teléfonos y documentos se encuentran aunque se escriban sin espacios ni puntos.
+
 ## [1.5.0] - 2026-12-22
 
 ### Agregado
@@ -81,6 +90,7 @@ Primera versión estable, entregada con su pipeline de integración y despliegue
 ### Agregado
 - Autenticación por usuario, cambio obligatorio de clave temporal, usuarios, roles, permisos, grupos, marca de la empresa y auditoría.
 
+[1.6.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.6.0
 [1.5.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.3.0

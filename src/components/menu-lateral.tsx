@@ -41,13 +41,25 @@ const ICONOS: Record<string, typeof Users> = {
   auditoria: ScrollText,
 };
 
-export function MenuLateral({ secciones, cabecera, pie }: { secciones: SeccionMenu[]; cabecera: ReactNode; pie: ReactNode }) {
+export function MenuLateral({
+  secciones,
+  cabecera,
+  buscador,
+  pie,
+}: {
+  secciones: SeccionMenu[];
+  cabecera: ReactNode;
+  buscador?: ReactNode;
+  pie: ReactNode;
+}) {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
 
   const contenido = (
     <div className="flex h-full flex-col">
       <div className="border-b border-borde px-4 py-4">{cabecera}</div>
+      {/* En celular el buscador es la lupa fija de arriba a la derecha. */}
+      {buscador && <div className="hidden px-3 pt-4 lg:block">{buscador}</div>}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {secciones.map((s) => (
           <div key={s.titulo}>

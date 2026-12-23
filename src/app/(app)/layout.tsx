@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
-import { exigirSesion } from "@/lib/auth";
+import { exigirSesion, tiene } from "@/lib/auth";
+import { PERMISOS_BUSCADOR } from "@/lib/buscador";
 import { obtenerEmpresa } from "@/lib/empresa";
 import { menuPara } from "@/lib/navegacion";
 import { Avisos } from "@/components/avisos";
+import { BotonBuscar, Buscador } from "@/components/buscador";
 import { LogoEmpresa, PorOrdenex } from "@/components/marca";
 import { MenuLateral } from "@/components/menu-lateral";
 import { Etiqueta, TonoRol } from "@/components/ui";
@@ -11,6 +13,7 @@ import { cerrarSesion } from "@/app/login/acciones";
 
 export default async function LayoutApp({ children }: LayoutProps<"/">) {
   const [sesion, empresa] = await Promise.all([exigirSesion(), obtenerEmpresa()]);
+  const busca = tiene(sesion, ...PERMISOS_BUSCADOR);
   const iniciales = sesion.nombre
     .split(" ")
     .slice(0, 2)
@@ -22,6 +25,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
     <div className="min-h-screen">
       <MenuLateral
         secciones={menuPara(sesion.permisos)}
+        buscador={busca && <BotonBuscar />}
         cabecera={
           <Link href="/inicio" className="flex items-center gap-3">
             <LogoEmpresa empresa={empresa} className="h-9 w-9 shrink-0 rounded-lg" />
@@ -60,6 +64,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
       <main className="lg:pl-64">
         <div className="mx-auto max-w-7xl px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-8">{children}</div>
       </main>
+      {busca && <Buscador />}
       <Avisos />
     </div>
   );
