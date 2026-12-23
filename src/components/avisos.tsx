@@ -1,12 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
-import { CheckCircle2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 
 // Avisos cortos en la esquina («Orden creada»). Viven fuera de los formularios: así se ven
 // aunque la acción cierre el panel o lleve a otra pantalla. Los errores siguen junto al formulario.
 
-type AvisoCorto = { id: number; texto: string };
+type TipoAviso = "exito" | "error";
+type AvisoCorto = { id: number; texto: string; tipo: TipoAviso };
 
 const DURACION = 5000;
 const NINGUNO: AvisoCorto[] = [];
@@ -25,8 +26,8 @@ function suscribir(avisar: () => void) {
   };
 }
 
-export function mostrarAviso(texto: string) {
-  cambiar([...lista, { id: siguiente++, texto }].slice(-3));
+export function mostrarAviso(texto: string, tipo: TipoAviso = "exito") {
+  cambiar([...lista, { id: siguiente++, texto, tipo }].slice(-3));
 }
 const quitar = (id: number) => cambiar(lista.filter((a) => a.id !== id));
 
@@ -43,7 +44,11 @@ function Tarjetita({ aviso }: { aviso: AvisoCorto }) {
       onMouseLeave={() => setEnPausa(false)}
       className="aparecer pointer-events-auto flex items-start gap-3 rounded-xl border border-borde-fuerte bg-superficie-2 px-4 py-3 text-sm text-texto shadow-xl shadow-sombra"
     >
-      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-exito" />
+      {aviso.tipo === "error" ? (
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-peligro" />
+      ) : (
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-exito" />
+      )}
       <span className="flex-1">{aviso.texto}</span>
       <button type="button" onClick={() => quitar(aviso.id)} className="text-texto-tenue hover:text-texto" aria-label="Cerrar aviso">
         <X className="h-4 w-4" />

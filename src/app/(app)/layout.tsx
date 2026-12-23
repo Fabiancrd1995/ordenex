@@ -6,6 +6,7 @@ import { obtenerEmpresa } from "@/lib/empresa";
 import { menuPara } from "@/lib/navegacion";
 import { Avisos } from "@/components/avisos";
 import { BotonBuscar, Buscador } from "@/components/buscador";
+import { Campana } from "@/components/campana";
 import { LogoEmpresa, PorOrdenex } from "@/components/marca";
 import { MenuLateral } from "@/components/menu-lateral";
 import { Etiqueta, TonoRol } from "@/components/ui";
@@ -27,7 +28,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
         secciones={menuPara(sesion.permisos)}
         buscador={busca && <BotonBuscar />}
         cabecera={
-          <Link href="/inicio" className="flex items-center gap-3">
+          <Link href="/inicio" className="flex items-center gap-3 pr-8 lg:pr-11">
             <LogoEmpresa empresa={empresa} className="h-9 w-9 shrink-0 rounded-lg" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{empresa.nombre}</p>
@@ -64,6 +65,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
       <main className="lg:pl-64">
         <div className="mx-auto max-w-7xl px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-8">{children}</div>
       </main>
+      <Campana conLupa={busca} />
       {busca && <Buscador />}
       <Avisos />
     </div>
