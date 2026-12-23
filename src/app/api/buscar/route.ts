@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { obtenerSesion, tiene } from "@/lib/auth";
-import { CLIENTE_BUSCADO, filtroClientes, filtroOrdenes, filtroProductos, filtroProspectos } from "@/lib/busqueda";
+import { buscarEn, type Modo } from "@/lib/busqueda";
 import type { GrupoBusqueda } from "@/lib/buscador";
 import { ESTADOS_ORDEN, ESTADOS_PROSPECTO, codigoOrden, fecha, pesos, terminoBusqueda } from "@/lib/formato";
 import { crearClienteServidor } from "@/lib/supabase/server";
@@ -22,22 +22,25 @@ export async function POST(peticion: NextRequest) {
   const supabase = await crearClienteServidor();
   const limite = POR_GRUPO - 1;
   const lista = (ruta: string, extra: Record<string, string> = {}) => `${ruta}?${new URLSearchParams({ ...extra, q })}`;
-  const revisar = <T,>(r: { data: unknown; count: number | null; error: unknown }) => {
-    if (r.error) throw r.error;
-    return { filas: (r.data ?? []) as T[], total: r.count ?? 0 };
+  // Primero las coincidencias exactas y después las parecidas (con errores de escritura).
+  const revisar = async <T,>(consulta: (modo: Modo) => PromiseLike<{ data: unknown; count: number | null; error: unknown }>) => {
+    const partes = await Promise.all([consulta("exactas"), consulta("parecidas")]);
+    for (const r of partes) if (r.error) throw r.error;
+    return {
+      filas: partes.flatMap((r) => (r.data ?? []) as T[]).slice(0, POR_GRUPO),
+      total: partes.reduce((s, r) => s + (r.count ?? 0), 0),
+    };
   };
 
   async function ordenes(): Promise<GrupoBusqueda | null> {
     const verLista = tiene(sesion!, "ordenes.ver_propias", "ordenes.ver_grupo", "ordenes.ver_todas");
     if (!verLista && !tiene(sesion!, "logistica.ver")) return null;
-    const { cliente, o } = filtroOrdenes(q);
-    let c = supabase
-      .from("ordenes")
-      .select(`id, numero, estado, total, guia, creado_en, clientes(nombre), ${CLIENTE_BUSCADO}`, { count: "exact" })
-      .or(o);
-    if (cliente) c = c.ilike("buscado.nombre", cliente);
-    const { filas, total } = revisar<{ id: string; numero: number; estado: string; total: number; guia: string | null; creado_en: string; clientes: { nombre: string } | null }>(
-      await c.order("creado_en", { ascending: false }).order("numero", { ascending: false }).range(0, limite),
+    const { filas, total } = await revisar<{ id: string; numero: number; estado: string; total: number; guia: string | null; creado_en: string; clientes: { nombre: string } | null }>(
+      (modo) =>
+        buscarEn(supabase, "ordenes", q, "id, numero, estado, total, guia, creado_en, clientes(nombre)", { modo })
+          .order("creado_en", { ascending: false })
+          .order("numero", { ascending: false })
+          .range(0, limite),
     );
     return {
       tipo: "ordenes",
@@ -56,14 +59,12 @@ export async function POST(peticion: NextRequest) {
 
   async function clientes(): Promise<GrupoBusqueda | null> {
     if (!tiene(sesion!, "clientes.ver")) return null;
-    const { filas, total } = revisar<{ id: string; nombre: string; tipo_documento: string; documento: string | null; telefono: string | null; ciudad: string | null }>(
-      await supabase
-        .from("clientes")
-        .select("id, nombre, tipo_documento, documento, telefono, ciudad", { count: "exact" })
-        .or(filtroClientes(q))
-        .order("nombre")
-        .order("id")
-        .range(0, limite),
+    const { filas, total } = await revisar<{ id: string; nombre: string; tipo_documento: string; documento: string | null; telefono: string | null; ciudad: string | null }>(
+      (modo) =>
+        buscarEn(supabase, "clientes", q, "id, nombre, tipo_documento, documento, telefono, ciudad", { modo })
+          .order("nombre")
+          .order("id")
+          .range(0, limite),
     );
     return {
       tipo: "clientes",
@@ -80,14 +81,12 @@ export async function POST(peticion: NextRequest) {
 
   async function prospectos(): Promise<GrupoBusqueda | null> {
     if (!tiene(sesion!, "prospectos.ver_propios", "prospectos.ver_grupo", "prospectos.ver_todos")) return null;
-    const { filas, total } = revisar<{ id: string; nombre: string; telefono: string | null; correo: string | null; ciudad: string | null; estado: string }>(
-      await supabase
-        .from("prospectos")
-        .select("id, nombre, telefono, correo, ciudad, estado", { count: "exact" })
-        .or(filtroProspectos(q))
-        .order("creado_en", { ascending: false })
-        .order("id")
-        .range(0, limite),
+    const { filas, total } = await revisar<{ id: string; nombre: string; telefono: string | null; correo: string | null; ciudad: string | null; estado: string }>(
+      (modo) =>
+        buscarEn(supabase, "prospectos", q, "id, nombre, telefono, correo, ciudad, estado, creado_en", { modo })
+          .order("creado_en", { ascending: false })
+          .order("id")
+          .range(0, limite),
     );
     return {
       tipo: "prospectos",
@@ -105,15 +104,13 @@ export async function POST(peticion: NextRequest) {
 
   async function productos(): Promise<GrupoBusqueda | null> {
     if (!tiene(sesion!, "productos.ver")) return null;
-    const { filas, total } = revisar<{ id: string; sku: string; nombre: string; tipo: string; precio: number; stock: number; categorias: { nombre: string } | null }>(
-      await supabase
-        .from("productos")
-        .select("id, sku, nombre, tipo, precio, stock, categorias(nombre)", { count: "exact" })
-        .eq("activo", true)
-        .or(filtroProductos(q))
-        .order("nombre")
-        .order("id")
-        .range(0, limite),
+    const { filas, total } = await revisar<{ id: string; sku: string; nombre: string; tipo: string; precio: number; stock: number; categorias: { nombre: string } | null }>(
+      (modo) =>
+        buscarEn(supabase, "productos", q, "id, sku, nombre, tipo, precio, stock, categorias(nombre)", { modo })
+          .eq("activo", true)
+          .order("nombre")
+          .order("id")
+          .range(0, limite),
     );
     return {
       tipo: "productos",
