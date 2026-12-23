@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.5.0] - 2026-12-22
+
+### Agregado
+- Comprobante renovado: colores de la empresa, SKU, total en letras, espacio para firmar y numeración de páginas. Las órdenes canceladas, rechazadas o pendientes llevan un sello visible.
+- Código QR en el comprobante que abre una consulta pública del pedido, sin iniciar sesión: número, estado, fechas, transportadora y guía, unidades y total. No muestra datos del cliente ni los productos.
+
 ## [1.4.0] - 2026-12-22
 
 ### Agregado
@@ -75,6 +81,7 @@ Primera versión estable, entregada con su pipeline de integración y despliegue
 ### Agregado
 - Autenticación por usuario, cambio obligatorio de clave temporal, usuarios, roles, permisos, grupos, marca de la empresa y auditoría.
 
+[1.5.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.2.0

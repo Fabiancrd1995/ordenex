@@ -35,7 +35,8 @@ export async function crearClienteServidor() {
 
 /**
  * Cliente con la clave secreta. SOLO para operaciones de administración de
- * cuentas (crear usuarios, restablecer claves) después de validar permisos.
+ * cuentas (crear usuarios, restablecer claves) después de validar permisos, y para la
+ * consulta pública de un pedido, que lee columnas fijas (src/lib/pedido-publico.ts).
  */
 export function crearClienteAdmin() {
   return createSupabaseClient(
