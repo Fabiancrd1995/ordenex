@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { exigirPermiso } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { vendedoresAsignables } from "@/lib/comercial";
@@ -63,6 +63,11 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
         descripcion={`${titulo} · ${rango.etiqueta} (${rango.desde} a ${rango.hasta})`}
         acciones={
           <div className="flex flex-wrap gap-2">
+            <a href={`/reportes/exportar?tipo=excel&${qs}`}>
+              <Boton>
+                <FileSpreadsheet className="h-4 w-4" /> Excel
+              </Boton>
+            </a>
             <a href={`/reportes/exportar?tipo=ordenes&${qs}`}>
               <Boton variante="secundario">
                 <Download className="h-4 w-4" /> Órdenes (CSV)

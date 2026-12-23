@@ -6,6 +6,8 @@ import { hoyLocal, inicioDia, sumarDias } from "@/lib/periodos";
 
 export const ESTADOS_VENTA = ["confirmada", "en_preparacion", "despachada", "entregada"];
 
+const MAXIMO_ORDENES = 20_000;
+
 export type Filtro = { desde: string; hasta: string; grupo?: string; vendedor?: string };
 
 export type OrdenReporte = {
@@ -23,7 +25,7 @@ export type OrdenReporte = {
   clientes: { nombre: string; documento: string | null; ciudad: string | null } | null;
   vendedor: { nombre_completo: string } | null;
   grupos: { nombre: string } | null;
-  orden_items: { descripcion: string; cantidad: number; total: number; comision_pct: number; productos: { categorias: { nombre: string } | null } | null }[];
+  orden_items: { descripcion: string; cantidad: number; total: number; comision_pct: number; productos: { sku: string; categorias: { nombre: string } | null } | null }[];
 };
 
 export type Barra = { etiqueta: string; valor: number; detalle?: string };
@@ -38,24 +40,52 @@ export function alcanceReportes(sesion: Sesion) {
 const local = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date(iso));
 
 export async function cargarOrdenes(sesion: Sesion, f: Filtro) {
-  const supabase = await crearClienteServidor();
-  let q = supabase
-    .from("ordenes")
-    .select(
-      `id, numero, estado, subtotal, descuento_total, total, creado_en, confirmada_en, entregada_en, vendedor_id, grupo_id,
-       clientes(nombre, documento, ciudad), vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo), grupos(nombre),
-       orden_items(descripcion, cantidad, total, comision_pct, productos(categorias(nombre)))`,
-    )
-    .gte("creado_en", inicioDia(f.desde))
-    .lt("creado_en", inicioDia(sumarDias(f.hasta, 1)))
-    .order("creado_en", { ascending: true })
-    .limit(5000);
   const alcance = alcanceReportes(sesion);
-  if (alcance === "propio") q = q.eq("vendedor_id", sesion.id);
-  if (f.grupo && alcance === "global") q = q.eq("grupo_id", f.grupo);
-  if (f.vendedor && alcance !== "propio") q = q.eq("vendedor_id", f.vendedor);
-  const { data } = await q;
-  return (data ?? []) as unknown as OrdenReporte[];
+  const supabase = await crearClienteServidor();
+  const base = () => {
+    let q = supabase
+      .from("ordenes")
+      .select(
+        `id, numero, estado, subtotal, descuento_total, total, creado_en, confirmada_en, entregada_en, vendedor_id, grupo_id,
+         clientes(nombre, documento, ciudad), vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo), grupos(nombre),
+         orden_items(descripcion, cantidad, total, comision_pct, productos(sku, categorias(nombre)))`,
+      )
+      .gte("creado_en", inicioDia(f.desde))
+      .lt("creado_en", inicioDia(sumarDias(f.hasta, 1)))
+      .order("creado_en", { ascending: true })
+      .order("numero");
+    if (alcance === "propio") q = q.eq("vendedor_id", sesion.id);
+    if (f.grupo && alcance === "global") q = q.eq("grupo_id", f.grupo);
+    if (f.vendedor && alcance !== "propio") q = q.eq("vendedor_id", f.vendedor);
+    return q;
+  };
+  // La API entrega máximo 1.000 filas por consulta: se piden por tandas para que los totales estén completos.
+  const ordenes: OrdenReporte[] = [];
+  while (ordenes.length < MAXIMO_ORDENES) {
+    const { data, error } = await base().range(ordenes.length, ordenes.length + 999);
+    if (error) throw error;
+    ordenes.push(...(data as unknown as OrdenReporte[]));
+    if (data.length < 1000) break;
+  }
+  return ordenes;
+}
+
+/** Totales por vendedor, de mayor a menor venta. */
+export function resumirVendedores(ordenes: OrdenReporte[]) {
+  const m = new Map<string, { nombre: string; ordenes: number; ventas: number; descuentos: number; entregadas: number; canceladas: number }>();
+  for (const o of ordenes) {
+    const k = o.vendedor_id ?? "—";
+    const r = m.get(k) ?? { nombre: o.vendedor?.nombre_completo ?? "Sin vendedor", ordenes: 0, ventas: 0, descuentos: 0, entregadas: 0, canceladas: 0 };
+    if (ESTADOS_VENTA.includes(o.estado)) {
+      r.ordenes += 1;
+      r.ventas += Number(o.total);
+      r.descuentos += Number(o.descuento_total);
+    }
+    if (o.estado === "entregada") r.entregadas += 1;
+    if (o.estado === "cancelada" || o.estado === "rechazada") r.canceladas += 1;
+    m.set(k, r);
+  }
+  return [...m.values()].sort((a, b) => b.ventas - a.ventas);
 }
 
 export async function cargarReporte(sesion: Sesion, f: Filtro) {
