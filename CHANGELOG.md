@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.8.0] - 2026-12-23
+
+### Agregado
+- Campana de notificaciones con el número de avisos sin leer: descuentos por aprobar, aprobados o rechazados, órdenes por alistar, despachadas, entregadas o canceladas, poco stock y prospectos asignados. Cada persona recibe solo lo que corresponde a su rol, nunca lo que hizo ella misma.
+- Cada aviso se puede marcar como leído o como no leído, y al abrirlo queda leído. Se conservan 60 días.
+
 ## [1.7.0] - 2026-12-23
 
 ### Cambiado
