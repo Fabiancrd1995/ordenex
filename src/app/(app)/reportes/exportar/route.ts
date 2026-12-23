@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { obtenerSesion, tiene } from "@/lib/auth";
+import { obtenerEmpresa } from "@/lib/empresa";
 import { ESTADOS_ORDEN, codigoOrden } from "@/lib/formato";
 import { rangoDesdeParametros } from "@/lib/periodos";
-import { ESTADOS_VENTA, alcanceReportes, cargarOrdenes } from "@/lib/reportes";
+import { crearClienteServidor } from "@/lib/supabase/server";
+import { reporteExcel } from "@/lib/reporte-excel";
+import { alcanceReportes, cargarOrdenes, resumirVendedores } from "@/lib/reportes";
 
-// Exporta CSV (separado por ";" y con BOM para que Excel en español lo abra bien).
+// Exporta el libro de Excel (tipo=excel) o CSV (separado por ";" y con BOM para que Excel en español lo abra bien).
 function csv(filas: (string | number | null)[][]) {
   const celda = (v: string | number | null) => {
     let s = v === null ? "" : String(v);
@@ -26,6 +29,26 @@ export async function GET(req: NextRequest) {
   const sp = Object.fromEntries(req.nextUrl.searchParams);
   const rango = rangoDesdeParametros(sp);
   const ordenes = await cargarOrdenes(sesion, { desde: rango.desde, hasta: rango.hasta, grupo: sp.grupo, vendedor: sp.vendedor });
+
+  if (sp.tipo === "excel") {
+    const alcance = alcanceReportes(sesion);
+    const supabase = await crearClienteServidor();
+    const [empresa, { data: grupo }, { data: vendedor }] = await Promise.all([
+      obtenerEmpresa(),
+      sp.grupo && alcance === "global" ? supabase.from("grupos").select("nombre").eq("id", sp.grupo).maybeSingle() : { data: null },
+      sp.vendedor && alcance !== "propio" ? supabase.from("perfiles").select("nombre_completo").eq("id", sp.vendedor).maybeSingle() : { data: null },
+    ]);
+    const filtros = [grupo && `Grupo: ${grupo.nombre}`, vendedor && `Vendedor: ${vendedor.nombre_completo}`].filter((x) => typeof x === "string");
+    const libro = reporteExcel({ empresa, rango, ordenes, alcance, filtros, autor: sesion.nombre });
+    return new NextResponse(new Uint8Array(libro), {
+      headers: {
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": `attachment; filename="ordenex-reporte-${rango.desde}_${rango.hasta}.xlsx"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
   const tipo = sp.tipo === "vendedores" && alcanceReportes(sesion) !== "propio" ? "vendedores" : "ordenes";
 
   let filas: (string | number | null)[][];
@@ -50,24 +73,9 @@ export async function GET(req: NextRequest) {
       ]),
     ];
   } else {
-    const m = new Map<string, { nombre: string; ordenes: number; ventas: number; descuentos: number; entregadas: number; canceladas: number }>();
-    for (const o of ordenes) {
-      const k = o.vendedor_id ?? "—";
-      const r = m.get(k) ?? { nombre: o.vendedor?.nombre_completo ?? "Sin vendedor", ordenes: 0, ventas: 0, descuentos: 0, entregadas: 0, canceladas: 0 };
-      if (ESTADOS_VENTA.includes(o.estado)) {
-        r.ordenes += 1;
-        r.ventas += Number(o.total);
-        r.descuentos += Number(o.descuento_total);
-      }
-      if (o.estado === "entregada") r.entregadas += 1;
-      if (o.estado === "cancelada" || o.estado === "rechazada") r.canceladas += 1;
-      m.set(k, r);
-    }
     filas = [
       ["Vendedor", "Órdenes válidas", "Ventas", "Ticket promedio", "Descuentos", "Entregadas", "Canceladas o rechazadas"],
-      ...[...m.values()]
-        .sort((a, b) => b.ventas - a.ventas)
-        .map((r) => [r.nombre, r.ordenes, r.ventas, r.ordenes ? Math.round(r.ventas / r.ordenes) : 0, r.descuentos, r.entregadas, r.canceladas]),
+      ...resumirVendedores(ordenes).map((r) => [r.nombre, r.ordenes, r.ventas, r.ordenes ? Math.round(r.ventas / r.ordenes) : 0, r.descuentos, r.entregadas, r.canceladas]),
     ];
   }
 
