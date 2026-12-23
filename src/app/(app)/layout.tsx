@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { exigirSesion } from "@/lib/auth";
 import { obtenerEmpresa } from "@/lib/empresa";
 import { menuPara } from "@/lib/navegacion";
+import { Avisos } from "@/components/avisos";
 import { LogoEmpresa, PorOrdenex } from "@/components/marca";
 import { MenuLateral } from "@/components/menu-lateral";
 import { Etiqueta, TonoRol } from "@/components/ui";
@@ -59,6 +60,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
       <main className="lg:pl-64">
         <div className="mx-auto max-w-7xl px-4 pb-12 pt-16 sm:px-6 lg:px-8 lg:pt-8">{children}</div>
       </main>
+      <Avisos />
     </div>
   );
 }

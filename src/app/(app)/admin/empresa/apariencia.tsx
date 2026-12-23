@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, RotateCcw, Save } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, Boton, cx } from "@/components/ui";
 import { COLORES_SUGERIDOS, TEMAS, TEMA_INICIAL, variablesTema, type CodigoTema } from "@/lib/tema";
 import { guardarApariencia } from "./acciones";
@@ -13,7 +14,7 @@ function aplicar(tema: string, color: string | null) {
 }
 
 export function FormularioApariencia({ temaGuardado, colorGuardado }: { temaGuardado: CodigoTema; colorGuardado: string | null }) {
-  const [estado, accion, pendiente] = useActionState(guardarApariencia, undefined);
+  const [estado, accion, pendiente] = useAccion(guardarApariencia);
   const [tema, setTema] = useState<CodigoTema>(temaGuardado);
   const [color, setColor] = useState<string | null>(colorGuardado);
   const marca = color ?? TEMAS[tema].marca;
@@ -110,7 +111,6 @@ export function FormularioApariencia({ temaGuardado, colorGuardado }: { temaGuar
       </div>
 
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && !sinGuardar && <Aviso tono="exito">{estado.ok}</Aviso>}
       {sinGuardar && <Aviso tono="info">Vista previa: por ahora solo tú ves este cambio. Guárdalo para aplicarlo a todo el equipo.</Aviso>}
 
       <div className="flex flex-wrap gap-2">

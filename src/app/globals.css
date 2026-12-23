@@ -98,3 +98,24 @@ input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 1000px var(--color-superficie-2) inset;
   transition: background-color 5000s ease-in-out 0s;
 }
+
+/* Avisos cortos y ventana de confirmación */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+.aparecer,
+.ventana[open] {
+  animation: aparecer 0.18s ease-out;
+}
+.ventana::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .aparecer,
+  .ventana[open] {
+    animation: none;
+  }
+}

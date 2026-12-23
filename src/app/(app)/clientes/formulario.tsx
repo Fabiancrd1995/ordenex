@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
 import { Save } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, AreaTexto, Boton, Campo, Entrada, Selector } from "@/components/ui";
 import { TIPOS_DOCUMENTO } from "@/lib/formato";
 import { actualizarCliente, crearCliente } from "./acciones";
@@ -19,7 +19,7 @@ type Cliente = {
 };
 
 export function FormularioCliente({ cliente, bloqueado }: { cliente?: Cliente; bloqueado?: boolean }) {
-  const [estado, accion, pendiente] = useActionState(cliente ? actualizarCliente : crearCliente, undefined);
+  const [estado, accion, pendiente] = useAccion(cliente ? actualizarCliente : crearCliente, "Cliente creado.");
   return (
     <form action={accion} className="space-y-4">
       {cliente && <input type="hidden" name="id" value={cliente.id} />}
@@ -54,7 +54,6 @@ export function FormularioCliente({ cliente, bloqueado }: { cliente?: Cliente; b
         </Campo>
       </fieldset>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       {!bloqueado && (
         <div className="flex flex-wrap gap-2">
           <Boton type="submit" disabled={pendiente} variante={cliente ? "secundario" : "primario"}>

@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.4.0] - 2026-12-22
+
+### Agregado
+- Ventana de confirmación propia, con los colores de la empresa, al cancelar una orden, liquidar comisiones, eliminar un rol, restablecer una contraseña o activar y desactivar una cuenta.
+- Avisos cortos en la esquina al guardar, también cuando la acción lleva a otra pantalla.
+- Silueta de carga entre pantallas y páginas propias de error y de «no encontrado».
+- Listas divididas en páginas de 25 registros (logística, 20; auditoría, 50): órdenes, prospectos, clientes, productos, usuarios y detalle de comisiones.
+
+### Cambiado
+- La búsqueda de órdenes por cliente y los conteos de las pestañas consideran todos los registros, no solo los 300 más recientes.
+- Si se pierde la conexión al guardar, el formulario lo avisa y conserva la pantalla.
+
+### Corregido
+- Productos, Descuentos, Reportes y las páginas de detalle se salían del ancho de la pantalla en celular.
+- En el detalle de una orden, el panel de logística muestra el paso siguiente sin recargar.
+
 ## [1.3.0] - 2026-12-22
 
 ### Agregado
@@ -59,6 +75,7 @@ Primera versión estable, entregada con su pipeline de integración y despliegue
 ### Agregado
 - Autenticación por usuario, cambio obligatorio de clave temporal, usuarios, roles, permisos, grupos, marca de la empresa y auditoría.
 
+[1.4.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Fabiancrd1995/ordenex/releases/tag/v1.1.0

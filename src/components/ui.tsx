@@ -84,7 +84,7 @@ export function Tarjeta({
   className?: string;
 }) {
   return (
-    <section className={cx("rounded-xl border border-borde bg-superficie", className)}>
+    <section className={cx("min-w-0 rounded-xl border border-borde bg-superficie", className)}>
       {(titulo || acciones) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-borde px-5 py-4">
           <div>

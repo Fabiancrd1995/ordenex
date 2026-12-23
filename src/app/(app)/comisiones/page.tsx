@@ -4,6 +4,8 @@ import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos } from "@/lib/formato";
 import { finDeMes, inicioDia, nombreMes, sumarDias, ultimosMeses } from "@/lib/periodos";
+import { POR_PAGINA, leerPagina } from "@/lib/paginas";
+import { Paginacion } from "@/components/paginacion";
 import { Boton, Encabezado, Etiqueta, Selector, Tabla, Tarjeta, Td, Th, Vacio } from "@/components/ui";
 import { BotonLiquidar } from "./boton-liquidar";
 
@@ -58,6 +60,10 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
   const visibles = (abiertas ?? []) as unknown as Proyectada[];
   const proyectadas = visibles.filter((o) => equipo || o.vendedor_id === sesion.id);
   const valorProyectado = (o: Proyectada) => o.orden_items.reduce((s, i) => s + (Number(i.total) * Number(i.comision_pct)) / 100, 0);
+
+  // Los totales usan todo el mes; solo se divide en páginas la tabla de detalle.
+  const pagina = Math.min(leerPagina(sp.pagina), Math.max(1, Math.ceil(lista.length / POR_PAGINA)));
+  const detalle = lista.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
 
   const suma = (xs: Comision[]) => xs.reduce((s, c) => s + Number(c.valor), 0);
   const pendientes = lista.filter((c) => c.estado === "causada");
@@ -118,7 +124,7 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
         ))}
       </div>
 
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         {equipo && (
           <Tarjeta titulo={`Por vendedor · ${nombreMes(mes)}`}>
             {resumen.length === 0 ? (
@@ -173,11 +179,11 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
                 </tr>
               </thead>
               <tbody>
-                {lista.map((c) => (
+                {detalle.map((c) => (
                   <tr key={c.id}>
                     <Td>
                       {c.ordenes && (
-                        <Link href={`/ordenes/${c.ordenes.id}`} className="font-mono text-primario-claro hover:underline">
+                        <Link href={`/ordenes/${c.ordenes.id}`} className="whitespace-nowrap font-mono text-primario-claro hover:underline">
                           {codigoOrden(c.ordenes.numero)}
                         </Link>
                       )}
@@ -199,6 +205,7 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
               </tbody>
             </Tabla>
           )}
+          <Paginacion pagina={pagina} total={lista.length} enlace={(n) => `/comisiones?mes=${mes}&pagina=${n}`} />
         </Tarjeta>
 
         {proyectadas.length > 0 && (
@@ -216,7 +223,7 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
                 {proyectadas.map((o) => (
                   <tr key={o.id}>
                     <Td>
-                      <Link href={`/ordenes/${o.id}`} className="font-mono text-primario-claro hover:underline">
+                      <Link href={`/ordenes/${o.id}`} className="whitespace-nowrap font-mono text-primario-claro hover:underline">
                         {codigoOrden(o.numero)}
                       </Link>
                     </Td>

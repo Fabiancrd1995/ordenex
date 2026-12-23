@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { puedeVerEquipo } from "@/lib/comercial";
 import { fecha, pesos, terminoBusqueda } from "@/lib/formato";
+import { leerPagina, tramo } from "@/lib/paginas";
+import { Paginacion } from "@/components/paginacion";
 import { Boton, Encabezado, Entrada, Tabla, Td, Th, Vacio } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Clientes" };
@@ -28,14 +31,19 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
   const sp = await searchParams;
   const q = terminoBusqueda(typeof sp.q === "string" ? sp.q : "");
 
+  const pagina = leerPagina(sp.pagina);
+  const enlace = (n: number) => `/clientes?${new URLSearchParams({ ...(q ? { q } : {}), pagina: String(n) })}`;
+
   const supabase = await crearClienteServidor();
   let consulta = supabase
     .from("clientes")
-    .select("id, tipo_documento, documento, nombre, telefono, ciudad, perfiles(nombre_completo), ordenes(total, estado, creado_en)")
+    .select("id, tipo_documento, documento, nombre, telefono, ciudad, perfiles(nombre_completo), ordenes(total, estado, creado_en)", { count: "exact" })
     .order("nombre")
-    .limit(300);
+    .order("id")
+    .range(...tramo(pagina));
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,documento.ilike.%${q}%,telefono.ilike.%${q}%`);
-  const { data } = await consulta;
+  const { data, count } = await consulta;
+  if (pagina > 1 && !data?.length) redirect(enlace(1));
   const filas = (data ?? []) as unknown as Fila[];
 
   return (
@@ -100,7 +108,8 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
           })}
         </tbody>
       </Tabla>
-      {filas.length === 0 && <Vacio>No hay clientes todavía.</Vacio>}
+      {filas.length === 0 && <Vacio>{q ? "Ningún cliente coincide con la búsqueda." : "No hay clientes todavía."}</Vacio>}
+      <Paginacion pagina={pagina} total={count ?? 0} enlace={enlace} />
     </>
   );
 }

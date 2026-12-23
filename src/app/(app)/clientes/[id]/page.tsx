@@ -77,7 +77,7 @@ export default async function DetalleCliente({ params }: PageProps<"/clientes/[i
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Tarjeta titulo="Historial de órdenes">
             {(ordenes ?? []).length === 0 ? (
               <Vacio>Este cliente aún no tiene órdenes.</Vacio>
@@ -124,7 +124,7 @@ export default async function DetalleCliente({ params }: PageProps<"/clientes/[i
           </Tarjeta>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Tarjeta titulo="Como prospecto">
             {(prospectos ?? []).length === 0 ? (
               <p className="text-sm text-texto-tenue">Se registró directamente como cliente.</p>

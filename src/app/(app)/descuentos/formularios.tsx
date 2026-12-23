@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Pause, Play, Plus, Save } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, Boton, Campo, Entrada, Selector } from "@/components/ui";
 import { cambiarCampana, crearCampana, guardarTopes } from "./acciones";
 
 type Opcion = { id: string; nombre: string };
 
 export function FormularioTopes({ roles }: { roles: { id: string; nombre: string; tope: number }[] }) {
-  const [estado, accion, pendiente] = useActionState(guardarTopes, undefined);
+  const [estado, accion, pendiente] = useAccion(guardarTopes);
   return (
     <form action={accion} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -22,7 +23,6 @@ export function FormularioTopes({ roles }: { roles: { id: string; nombre: string
         ))}
       </div>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       <Boton type="submit" disabled={pendiente}>
         <Save className="h-4 w-4" /> Guardar topes
       </Boton>
@@ -45,7 +45,7 @@ export function FormularioCampana({
   tope: number;
   hoy: string;
 }) {
-  const [estado, accion, pendiente] = useActionState(crearCampana, undefined);
+  const [estado, accion, pendiente] = useAccion(crearCampana);
   const [alcance, setAlcance] = useState("todo");
   return (
     <form action={accion} className="space-y-4">
@@ -107,7 +107,6 @@ export function FormularioCampana({
         </Campo>
       </div>
       {estado?.error && <Aviso>{estado.error}</Aviso>}
-      {estado?.ok && <Aviso tono="exito">{estado.ok}</Aviso>}
       <Boton type="submit" disabled={pendiente}>
         <Plus className="h-4 w-4" /> Crear campaña
       </Boton>
@@ -116,7 +115,7 @@ export function FormularioCampana({
 }
 
 export function BotonCampana({ id, activa }: { id: string; activa: boolean }) {
-  const [estado, accion, pendiente] = useActionState(cambiarCampana, undefined);
+  const [estado, accion, pendiente] = useAccion(cambiarCampana);
   return (
     <form action={accion} className="inline-flex items-center gap-2">
       <input type="hidden" name="id" value={id} />

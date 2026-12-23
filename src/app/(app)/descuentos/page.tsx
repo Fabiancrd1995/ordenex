@@ -54,7 +54,7 @@ export default async function Descuentos() {
         titulo="Descuentos"
         descripcion="Topes por rol y campañas temporales. Por encima del tope, la orden queda pendiente de aprobación."
       />
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         {global && (
           <Tarjeta
             titulo="Topes de descuento por rol"

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { PackageCheck, PackageOpen, Truck } from "lucide-react";
+import { useAccion } from "@/components/avisos";
 import { Aviso, Boton, Entrada } from "@/components/ui";
 import { avanzarOrden } from "./acciones";
 
@@ -17,10 +18,8 @@ export function PanelLogistica({
   requiereEnvio: boolean;
   soloEntrega?: boolean; // el vendedor solo puede marcar entregadas las órdenes de servicios
 }) {
-  const [resultado, accion, pendiente] = useActionState(avanzarOrden, undefined);
+  const [resultado, accion, pendiente] = useAccion(avanzarOrden);
   const [modo, setModo] = useState<"" | "despachar" | "entregar">("");
-
-  if (resultado?.ok) return <Aviso tono="exito">{resultado.ok}</Aviso>;
 
   const puedeAlistar = !soloEntrega && estado === "confirmada" && requiereEnvio;
   const puedeDespachar = !soloEntrega && estado === "en_preparacion" && requiereEnvio;

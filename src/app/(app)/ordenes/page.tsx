@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { puedeVerEquipo, vendedoresAsignables } from "@/lib/comercial";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos, terminoBusqueda } from "@/lib/formato";
+import { leerPagina, tramo } from "@/lib/paginas";
+import { Paginacion } from "@/components/paginacion";
 import { Boton, Encabezado, Entrada, Etiqueta, Selector, Tabla, Td, Th, Vacio, cx } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Órdenes de venta" };
@@ -28,24 +31,40 @@ export default async function Ordenes({ searchParams }: PageProps<"/ordenes">) {
   const vendedor = typeof sp.vendedor === "string" ? sp.vendedor : "";
   const q = terminoBusqueda(typeof sp.q === "string" ? sp.q : "");
 
+  const pagina = leerPagina(sp.pagina);
+
   const supabase = await crearClienteServidor();
-  let consulta = supabase
-    .from("ordenes")
-    .select("id, numero, estado, total, creado_en, clientes(nombre), perfiles!ordenes_vendedor_id_fkey(nombre_completo), orden_items(cantidad)")
-    .order("creado_en", { ascending: false })
-    .limit(300);
-  if (vendedor) consulta = consulta.eq("vendedor_id", vendedor);
   const numero = Number(q.replace(/\D/g, ""));
-  if (q && numero) consulta = consulta.eq("numero", numero);
+  const porCliente = q !== "" && !numero;
+  // Misma búsqueda para la lista y para los conteos de las pestañas.
+  const buscar = (columnas: string, soloContar = false) => {
+    let c = supabase.from("ordenes").select(columnas, { count: "exact", head: soloContar });
+    if (vendedor) c = c.eq("vendedor_id", vendedor);
+    if (q && numero) c = c.eq("numero", numero);
+    if (porCliente) c = c.ilike("clientes.nombre", `%${q}%`);
+    return c;
+  };
+  const clientes = porCliente ? "clientes!inner(nombre)" : "clientes(nombre)";
+  let lista = buscar(`id, numero, estado, total, creado_en, ${clientes}, perfiles!ordenes_vendedor_id_fkey(nombre_completo), orden_items(cantidad)`);
+  if (estado !== "todas") lista = lista.eq("estado", estado);
 
-  const [{ data }, vendedores] = await Promise.all([consulta, equipo ? vendedoresAsignables(sesion) : Promise.resolve([])]);
-  let todas = (data ?? []) as unknown as Fila[];
-  if (q && !numero) todas = todas.filter((o) => o.clientes?.nombre.toLowerCase().includes(q.toLowerCase()));
-  const filas = estado === "todas" ? todas : todas.filter((o) => o.estado === estado);
-  const pendientes = todas.filter((o) => o.estado === "pendiente_aprobacion").length;
+  const estados = Object.keys(ESTADOS_ORDEN);
+  const [{ data }, vendedores, ...conteos] = await Promise.all([
+    lista.order("creado_en", { ascending: false }).order("numero", { ascending: false }).range(...tramo(pagina)),
+    equipo ? vendedoresAsignables(sesion) : Promise.resolve([]),
+    ...estados.map((e) => buscar(porCliente ? "id, clientes!inner(nombre)" : "id", true).eq("estado", e)),
+  ]);
+  const enlace = (e: string, n = 1) =>
+    `/ordenes?${new URLSearchParams({ estado: e, ...(vendedor ? { vendedor } : {}), ...(q ? { q } : {}), ...(n > 1 ? { pagina: String(n) } : {}) })}`;
+  if (pagina > 1 && !data?.length) redirect(enlace(estado));
+  const filas = (data ?? []) as unknown as Fila[];
+  const cuantas = new Map(estados.map((e, i) => [e, conteos[i].count ?? 0]));
+  const pendientes = cuantas.get("pendiente_aprobacion") ?? 0;
 
-  const pestanas = [{ k: "todas", t: "Todas", n: todas.length }, ...Object.entries(ESTADOS_ORDEN).map(([k, v]) => ({ k, t: v.texto, n: todas.filter((o) => o.estado === k).length }))];
-  const enlace = (e: string) => `/ordenes?${new URLSearchParams({ estado: e, ...(vendedor ? { vendedor } : {}), ...(q ? { q } : {}) })}`;
+  const pestanas = [
+    { k: "todas", t: "Todas", n: [...cuantas.values()].reduce((s, n) => s + n, 0) },
+    ...Object.entries(ESTADOS_ORDEN).map(([k, v]) => ({ k, t: v.texto, n: cuantas.get(k) ?? 0 })),
+  ];
 
   return (
     <>
@@ -128,7 +147,7 @@ export default async function Ordenes({ searchParams }: PageProps<"/ordenes">) {
           {filas.map((o) => (
             <tr key={o.id} className="hover:bg-superficie-2/60">
               <Td>
-                <Link href={`/ordenes/${o.id}`} className="font-mono text-primario-claro hover:underline">
+                <Link href={`/ordenes/${o.id}`} className="whitespace-nowrap font-mono text-primario-claro hover:underline">
                   {codigoOrden(o.numero)}
                 </Link>
               </Td>
@@ -145,6 +164,7 @@ export default async function Ordenes({ searchParams }: PageProps<"/ordenes">) {
         </tbody>
       </Tabla>
       {filas.length === 0 && <Vacio>No hay órdenes en esta vista.</Vacio>}
+      <Paginacion pagina={pagina} total={pestanas.find((p) => p.k === estado)?.n ?? 0} enlace={(n) => enlace(estado, n)} />
     </>
   );
 }

@@ -5,8 +5,12 @@ import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { hoyLocal, inicioDia, sumarDias } from "@/lib/periodos";
 import { ESTADOS_ORDEN, codigoOrden, fecha } from "@/lib/formato";
+import { leerPagina } from "@/lib/paginas";
+import { Paginacion } from "@/components/paginacion";
 import { Encabezado, Etiqueta, Vacio, cx } from "@/components/ui";
 import { PanelLogistica } from "./panel";
+
+const POR_PAGINA = 20;
 
 export const metadata: Metadata = { title: "Logística" };
 
@@ -62,6 +66,8 @@ export default async function Logistica({ searchParams }: PageProps<"/logistica"
   let filas = todas.filter((o) => o.estado === cola.k);
   if (cola.k === "entregada") filas = filas.sort((a, b) => (b.entregada_en ?? "").localeCompare(a.entregada_en ?? ""));
 
+  const pagina = Math.min(leerPagina(sp.pagina), Math.max(1, Math.ceil(filas.length / POR_PAGINA)));
+
   return (
     <>
       <Encabezado titulo="Logística" descripcion="Recibe, alista, despacha y entrega las órdenes confirmadas." />
@@ -87,7 +93,7 @@ export default async function Logistica({ searchParams }: PageProps<"/logistica"
         <Vacio>No hay órdenes en esta cola.</Vacio>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {filas.map((o) => {
+          {filas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map((o) => {
             const items = [...o.orden_items].sort((a, b) => a.id - b.id);
             const desde = o.despachada_en ?? o.preparacion_en ?? o.confirmada_en;
             return (
@@ -144,7 +150,7 @@ export default async function Logistica({ searchParams }: PageProps<"/logistica"
                     {o.vendedor && <p className="text-xs text-texto-tenue">Vendedor: {o.vendedor.nombre_completo}</p>}
                   </div>
                   <div className="space-y-2">
-                    {puedeMover && <PanelLogistica id={o.id} estado={o.estado} requiereEnvio={o.requiere_envio} />}
+                    {puedeMover && <PanelLogistica key={o.estado} id={o.id} estado={o.estado} requiereEnvio={o.requiere_envio} />}
                     <Link
                       href={`/comprobante/${o.id}`}
                       target="_blank"
@@ -159,6 +165,7 @@ export default async function Logistica({ searchParams }: PageProps<"/logistica"
           })}
         </div>
       )}
+      <Paginacion pagina={pagina} total={filas.length} porPagina={POR_PAGINA} enlace={(n) => `/logistica?cola=${cola.k}&pagina=${n}`} />
     </>
   );
 }

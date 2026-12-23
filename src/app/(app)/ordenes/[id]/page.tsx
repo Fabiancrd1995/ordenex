@@ -101,7 +101,7 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Tarjeta titulo="Productos">
             <Tabla>
               <thead>
@@ -193,7 +193,7 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
           </Tarjeta>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {puedeAprobar && (
             <Tarjeta titulo="Aprobación de descuento" descripcion="Revisa los descuentos de cada línea.">
               <PanelAprobacion id={o.id} />
@@ -201,7 +201,7 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
           )}
           {panelLogistico && ["confirmada", "en_preparacion", "despachada"].includes(o.estado) && (
             <Tarjeta titulo="Logística" descripcion={o.requiere_envio ? "Alistamiento, despacho y entrega." : "Orden de servicios: márcala cuando se preste."}>
-              <PanelLogistica id={o.id} estado={o.estado} requiereEnvio={o.requiere_envio} soloEntrega={panelLogistico === "entrega"} />
+              <PanelLogistica key={o.estado} id={o.id} estado={o.estado} requiereEnvio={o.requiere_envio} soloEntrega={panelLogistico === "entrega"} />
             </Tarjeta>
           )}
           <Tarjeta titulo="Seguimiento">
