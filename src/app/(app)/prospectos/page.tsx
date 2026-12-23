@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
-import { filtroProspectos } from "@/lib/busqueda";
+import { buscarEn } from "@/lib/busqueda";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { vendedoresAsignables, puedeVerEquipo } from "@/lib/comercial";
 import { ESTADOS_PROSPECTO, ORIGENES, fecha, terminoBusqueda } from "@/lib/formato";
@@ -40,8 +40,7 @@ export default async function Prospectos({ searchParams }: PageProps<"/prospecto
   const supabase = await crearClienteServidor();
   // Misma búsqueda para la lista y para los conteos de las pestañas.
   const buscar = (columnas: string, soloContar = false) => {
-    let c = supabase.from("prospectos").select(columnas, { count: "exact", head: soloContar });
-    if (q) c = c.or(filtroProspectos(q));
+    let c = buscarEn(supabase, "prospectos", q, columnas, { soloContar });
     if (vendedor === "sin") c = c.is("vendedor_id", null);
     else if (vendedor) c = c.eq("vendedor_id", vendedor);
     return c;

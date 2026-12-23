@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
-import { filtroProductos } from "@/lib/busqueda";
+import { buscarEn } from "@/lib/busqueda";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { pesos, terminoBusqueda } from "@/lib/formato";
 import { leerPagina, tramo } from "@/lib/paginas";
@@ -36,15 +36,14 @@ export default async function Productos({ searchParams }: PageProps<"/productos"
 
   const supabase = await crearClienteServidor();
   const buscar = (columnas: string) => {
-    let c = supabase.from("productos").select(columnas, { count: "exact" }).order("nombre").order("id");
-    if (q) c = c.or(filtroProductos(q));
+    let c = buscarEn(supabase, "productos", q, columnas).order("nombre").order("id");
     if (cat) c = c.eq("categoria_id", cat);
     return c;
   };
 
   // La API no compara dos columnas entre sí: el stock bajo se decide aquí con una consulta liviana.
   const [{ data: existencias }, { data: categorias }] = await Promise.all([
-    buscar("id, stock, stock_minimo").eq("activo", true).eq("tipo", "bien"),
+    buscar("id, nombre, stock, stock_minimo").eq("activo", true).eq("tipo", "bien"),
     supabase.from("categorias").select("id, nombre").order("nombre"),
   ]);
   const bajos = ((existencias ?? []) as unknown as Pick<Fila, "id" | "stock" | "stock_minimo">[])

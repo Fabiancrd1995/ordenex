@@ -1,26 +1,20 @@
-// Filtros de búsqueda compartidos por el buscador general y las listas:
-// así "Ver todos" muestra exactamente lo mismo que encontró el buscador.
+import type { crearClienteServidor } from "@/lib/supabase/server";
 
-/** Teléfonos y documentos: 3000000002 también encuentra "300 000 0002" y 900000003 a "900.000.003". */
-function patronNumero(q: string) {
-  const digitos = q.replace(/[\s.-]/g, "");
-  return /^\d{7,20}$/.test(digitos) ? `%${[...digitos].join("%")}%` : `%${q}%`;
-}
+type Cliente = Awaited<ReturnType<typeof crearClienteServidor>>;
 
-export const filtroClientes = (q: string) =>
-  `nombre.ilike.%${q}%,documento.ilike.${patronNumero(q)},telefono.ilike.${patronNumero(q)}`;
+export type TablaBuscable = "ordenes" | "clientes" | "prospectos" | "productos";
+/** `exactas`: contienen todo lo escrito. `parecidas`: solo coinciden perdonando errores de escritura. */
+export type Modo = "todas" | "exactas" | "parecidas";
 
-export const filtroProspectos = (q: string) =>
-  `nombre.ilike.%${q}%,telefono.ilike.${patronNumero(q)},correo.ilike.%${q}%`;
-
-export const filtroProductos = (q: string) => `nombre.ilike.%${q}%,sku.ilike.%${q}%`;
-
-/** Columna extra que necesita `filtroOrdenes` para comparar el nombre del cliente. */
-export const CLIENTE_BUSCADO = "buscado:clientes(nombre)";
-
-/** Órdenes: "ORD-000012", "orden 12" y "12" buscan el número; lo demás, el cliente o la guía. */
-export function filtroOrdenes(q: string): { cliente: string | null; o: string } {
-  const numero = /^(?:orden|ord)?[\s#-]*0*(\d{1,15})$/i.exec(q)?.[1];
-  if (numero) return { cliente: null, o: `numero.eq.${numero}${/^\d{4,}$/.test(q) ? `,guia.ilike.%${q}%` : ""}` };
-  return { cliente: `%${q}%`, o: `guia.ilike.%${q}%,buscado.not.is.null` };
+/**
+ * Consulta una tabla con la búsqueda de la base (supabase/006): sin tildes, palabras en cualquier
+ * orden y tolerante a errores pequeños. La comparten el buscador general y las listas, así
+ * "Ver todos" muestra lo mismo que encontró el buscador. Las políticas RLS se aplican igual.
+ * Con búsqueda, las columnas usadas en .order() deben estar incluidas en `columnas`.
+ */
+export function buscarEn(supabase: Cliente, tabla: TablaBuscable, q: string, columnas: string, opciones: { modo?: Modo; soloContar?: boolean } = {}) {
+  const conteo = { count: "exact" as const, head: opciones.soloContar ?? false };
+  return q
+    ? supabase.rpc(`buscar_${tabla}`, { p_q: q, p_modo: opciones.modo ?? "todas" }, conteo).select(columnas)
+    : supabase.from(tabla).select(columnas, conteo);
 }

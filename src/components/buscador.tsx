@@ -31,16 +31,35 @@ export function BotonBuscar() {
   );
 }
 
+/** Minúsculas y sin tildes, letra por letra. */
+const plano = (t: string) =>
+  t
+    .split("")
+    .map((c) => c.normalize("NFD")[0].toLowerCase()[0])
+    .join("");
+
+/** Marca cada palabra buscada, en cualquier orden y sin importar las tildes. */
 function Resaltado({ texto, termino }: { texto: string; termino: string }) {
-  const i = termino ? texto.toLowerCase().indexOf(termino.toLowerCase()) : -1;
-  if (i < 0) return texto;
-  const fin = i + termino.length;
-  return (
-    <>
-      {texto.slice(0, i)}
-      <mark className="rounded-sm bg-primario/30 text-texto">{texto.slice(i, fin)}</mark>
-      {texto.slice(fin)}
-    </>
+  const palabras = plano(termino).split(/\s+/).filter((p) => p.length > 1 || /\d/.test(p));
+  if (!palabras.length) return texto;
+  // `plano` conserva el largo del texto, así las posiciones coinciden con el original.
+  const base = plano(texto);
+  const marcado = new Array<boolean>(texto.length).fill(false);
+  for (const p of palabras) for (let i = base.indexOf(p); i >= 0; i = base.indexOf(p, i + p.length)) marcado.fill(true, i, i + p.length);
+  const trozos: { t: string; m: boolean }[] = [];
+  for (let i = 0; i < texto.length; i++) {
+    const ultimo = trozos.at(-1);
+    if (ultimo && ultimo.m === marcado[i]) ultimo.t += texto[i];
+    else trozos.push({ t: texto[i], m: marcado[i] });
+  }
+  return trozos.map(({ t, m }, i) =>
+    m ? (
+      <mark key={i} className="rounded-sm bg-primario/30 text-texto">
+        {t}
+      </mark>
+    ) : (
+      t
+    ),
   );
 }
 

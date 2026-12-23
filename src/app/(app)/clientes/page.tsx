@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
-import { filtroClientes } from "@/lib/busqueda";
+import { buscarEn } from "@/lib/busqueda";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { puedeVerEquipo } from "@/lib/comercial";
 import { fecha, pesos, terminoBusqueda } from "@/lib/formato";
@@ -36,14 +36,11 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
   const enlace = (n: number) => `/clientes?${new URLSearchParams({ ...(q ? { q } : {}), pagina: String(n) })}`;
 
   const supabase = await crearClienteServidor();
-  let consulta = supabase
-    .from("clientes")
-    .select("id, tipo_documento, documento, nombre, telefono, ciudad, perfiles(nombre_completo), ordenes(total, estado, creado_en)", { count: "exact" })
+  const columnas = "id, tipo_documento, documento, nombre, telefono, ciudad, perfiles(nombre_completo), ordenes(total, estado, creado_en)";
+  const { data, count } = await buscarEn(supabase, "clientes", q, columnas)
     .order("nombre")
     .order("id")
     .range(...tramo(pagina));
-  if (q) consulta = consulta.or(filtroClientes(q));
-  const { data, count } = await consulta;
   if (pagina > 1 && !data?.length) redirect(enlace(1));
   const filas = (data ?? []) as unknown as Fila[];
 

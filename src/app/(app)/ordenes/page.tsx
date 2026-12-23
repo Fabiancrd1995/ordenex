@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
-import { CLIENTE_BUSCADO, filtroOrdenes } from "@/lib/busqueda";
+import { buscarEn } from "@/lib/busqueda";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { puedeVerEquipo, vendedoresAsignables } from "@/lib/comercial";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos, terminoBusqueda } from "@/lib/formato";
@@ -35,13 +35,10 @@ export default async function Ordenes({ searchParams }: PageProps<"/ordenes">) {
   const pagina = leerPagina(sp.pagina);
 
   const supabase = await crearClienteServidor();
-  const filtro = q ? filtroOrdenes(q) : null;
   // Misma búsqueda para la lista y para los conteos de las pestañas.
   const buscar = (columnas: string, soloContar = false) => {
-    let c = supabase.from("ordenes").select(filtro?.cliente ? `${columnas}, ${CLIENTE_BUSCADO}` : columnas, { count: "exact", head: soloContar });
+    let c = buscarEn(supabase, "ordenes", q, columnas, { soloContar });
     if (vendedor) c = c.eq("vendedor_id", vendedor);
-    if (filtro) c = c.or(filtro.o);
-    if (filtro?.cliente) c = c.ilike("buscado.nombre", filtro.cliente);
     return c;
   };
   let lista = buscar("id, numero, estado, total, creado_en, clientes(nombre), perfiles!ordenes_vendedor_id_fkey(nombre_completo), orden_items(cantidad)");

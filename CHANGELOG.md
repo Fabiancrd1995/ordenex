@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.7.0] - 2026-12-23
+
+### Cambiado
+- La búsqueda de órdenes, clientes, prospectos y productos ya no exige escribir tildes, acepta las palabras en cualquier orden y perdona errores pequeños («valemtina» encuentra a Valentina). El buscador general muestra primero las coincidencias exactas y después las parecidas.
+- Requiere ejecutar `supabase/006_busqueda_notificaciones.sql`.
+
 ## [1.6.0] - 2026-12-22
 
 ### Agregado
