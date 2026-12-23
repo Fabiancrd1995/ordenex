@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.9.0] - 2026-12-23
+
+### Agregado
+- Botón «Excel» en Reportes: un solo archivo con las hojas Resumen, Órdenes, Vendedores y Productos, con filtros, encabezado fijo, totales y el color de la empresa. Respeta el periodo, los filtros y los permisos; un vendedor descarga solo lo suyo. Los CSV se mantienen.
+
+### Corregido
+- Los reportes y sus descargas quedaban incompletos si el periodo tenía más de 1.000 órdenes.
+
 ## [1.8.0] - 2026-12-23
 
 ### Agregado
