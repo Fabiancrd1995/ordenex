@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
+import { CLIENTE_BUSCADO, filtroOrdenes } from "@/lib/busqueda";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { puedeVerEquipo, vendedoresAsignables } from "@/lib/comercial";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos, terminoBusqueda } from "@/lib/formato";
@@ -34,25 +35,23 @@ export default async function Ordenes({ searchParams }: PageProps<"/ordenes">) {
   const pagina = leerPagina(sp.pagina);
 
   const supabase = await crearClienteServidor();
-  const numero = Number(q.replace(/\D/g, ""));
-  const porCliente = q !== "" && !numero;
+  const filtro = q ? filtroOrdenes(q) : null;
   // Misma búsqueda para la lista y para los conteos de las pestañas.
   const buscar = (columnas: string, soloContar = false) => {
-    let c = supabase.from("ordenes").select(columnas, { count: "exact", head: soloContar });
+    let c = supabase.from("ordenes").select(filtro?.cliente ? `${columnas}, ${CLIENTE_BUSCADO}` : columnas, { count: "exact", head: soloContar });
     if (vendedor) c = c.eq("vendedor_id", vendedor);
-    if (q && numero) c = c.eq("numero", numero);
-    if (porCliente) c = c.ilike("clientes.nombre", `%${q}%`);
+    if (filtro) c = c.or(filtro.o);
+    if (filtro?.cliente) c = c.ilike("buscado.nombre", filtro.cliente);
     return c;
   };
-  const clientes = porCliente ? "clientes!inner(nombre)" : "clientes(nombre)";
-  let lista = buscar(`id, numero, estado, total, creado_en, ${clientes}, perfiles!ordenes_vendedor_id_fkey(nombre_completo), orden_items(cantidad)`);
+  let lista = buscar("id, numero, estado, total, creado_en, clientes(nombre), perfiles!ordenes_vendedor_id_fkey(nombre_completo), orden_items(cantidad)");
   if (estado !== "todas") lista = lista.eq("estado", estado);
 
   const estados = Object.keys(ESTADOS_ORDEN);
   const [{ data }, vendedores, ...conteos] = await Promise.all([
     lista.order("creado_en", { ascending: false }).order("numero", { ascending: false }).range(...tramo(pagina)),
     equipo ? vendedoresAsignables(sesion) : Promise.resolve([]),
-    ...estados.map((e) => buscar(porCliente ? "id, clientes!inner(nombre)" : "id", true).eq("estado", e)),
+    ...estados.map((e) => buscar("id", true).eq("estado", e)),
   ]);
   const enlace = (e: string, n = 1) =>
     `/ordenes?${new URLSearchParams({ estado: e, ...(vendedor ? { vendedor } : {}), ...(q ? { q } : {}), ...(n > 1 ? { pagina: String(n) } : {}) })}`;
@@ -112,7 +111,7 @@ export default async function Ordenes({ searchParams }: PageProps<"/ordenes">) {
         <input type="hidden" name="estado" value={estado} />
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-texto-tenue" />
-          <Entrada name="q" defaultValue={q} placeholder="Número de orden o nombre del cliente" className="pl-9" />
+          <Entrada name="q" defaultValue={q} placeholder="Número de orden, cliente o guía" className="pl-9" />
         </div>
         {equipo ? (
           <Selector name="vendedor" defaultValue={vendedor}>
