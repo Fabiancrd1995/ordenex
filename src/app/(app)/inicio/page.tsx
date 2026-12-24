@@ -95,7 +95,7 @@ export default async function Inicio() {
       ? supabase.from("ordenes").select(columnas).in("estado", ["confirmada", "en_preparacion"]).order("confirmada_en", { ascending: true }).limit(6)
       : nada;
 
-  const [reporte, diasAnterior, resOrdenes, porAprobar, nuevos, sinAsignar, cola, productos, usuarios, grupo, devPorAprobar, devLogistica] = await Promise.all([
+  const [reporte, diasAnterior, resOrdenes, porAprobar, nuevos, sinAsignar, cola, productos, usuarios, grupo, devPorAprobar, devLogistica, koFabrica] = await Promise.all([
     veReportes ? cargarReporte(sesion, { desde: mes.desde, hasta: mes.hasta }) : null,
     veReportes ? ventasPorDia(sesion, mesAnterior) : [],
     consultaOrdenes,
@@ -109,6 +109,9 @@ export default async function Inicio() {
     tiene(sesion, "devoluciones.aprobar") ? supabase.from("devoluciones").select("id", { count: "exact", head: true }).eq("estado", "solicitada") : nada,
     tiene(sesion, "devoluciones.revisar")
       ? supabase.from("devoluciones").select("id", { count: "exact", head: true }).or("estado.in.(aprobada,en_revision),regreso.eq.pendiente")
+      : nada,
+    tiene(sesion, "devoluciones.revisar")
+      ? supabase.from("productos_ko").select("id", { count: "exact", head: true }).eq("tipo", "fabrica").eq("estado", "pendiente")
       : nada,
   ]);
 
@@ -212,10 +215,25 @@ export default async function Inicio() {
               <p className="mt-2 text-3xl font-semibold tabular-nums">{enCola(x.k)}</p>
             </Link>
           ))}
-          <Link href="/devoluciones" className="rounded-xl border border-borde bg-superficie p-5 hover:border-borde-fuerte">
-            <p className="text-sm text-texto-suave">Devoluciones</p>
+          <div className="relative rounded-xl border border-borde bg-superficie p-5 hover:border-borde-fuerte">
+            {/* El enlace cubre toda la tarjeta; la etiqueta KO queda encima con su propio destino. */}
+            <Link href="/devoluciones" className="block text-sm text-texto-suave after:absolute after:inset-0 after:rounded-xl">
+              Devoluciones
+            </Link>
             <p className="mt-2 text-3xl font-semibold tabular-nums">{devLogistica.count ?? 0}</p>
-          </Link>
+            {!!koFabrica.count && (
+              <Link
+                href="/devoluciones/ko"
+                title="KO de fábrica por validar con el fabricante"
+                aria-label={`KO de fábrica por validar con el fabricante: ${koFabrica.count}`}
+                className="absolute right-4 top-4 z-10 rounded-md hover:opacity-80"
+              >
+                <Etiqueta tono="peligro">
+                  KO F <span className="ml-1.5 font-semibold tabular-nums">{koFabrica.count}</span>
+                </Etiqueta>
+              </Link>
+            )}
+          </div>
         </section>
       )}
 
