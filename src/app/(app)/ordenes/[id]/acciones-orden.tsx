@@ -26,7 +26,7 @@ export function PanelAprobacion({ id }: { id: string }) {
   );
 }
 
-export function PanelCancelar({ id }: { id: string }) {
+export function PanelCancelar({ id, deCambio = false }: { id: string; deCambio?: boolean }) {
   const [abierto, setAbierto] = useState(false);
   const [estado, accion, pendiente] = useAccion(cancelarOrden);
   if (!abierto) {
@@ -40,7 +40,7 @@ export function PanelCancelar({ id }: { id: string }) {
     <FormularioConfirmado
       accion={accion}
       titulo="¿Cancelar esta orden?"
-      mensaje="Si ya descontó inventario, los productos se devolverán. Una orden cancelada no se puede reactivar."
+      mensaje={`Si ya descontó inventario, los productos se devolverán. Una orden cancelada no se puede reactivar.${deCambio ? " Es parte de un cambio: se le deberá devolver al cliente el valor de lo que no recibió." : ""}`}
       confirmar="Sí, cancelar orden"
       volver="No, conservarla"
       peligro

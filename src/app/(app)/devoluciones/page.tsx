@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { exigirPermiso } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { codigoCambio } from "@/lib/cambios";
 import { LO_VEN, estadoDevolucion, referencia, type Devolucion } from "@/lib/devoluciones";
 import { codigoOrden, fecha, pesos } from "@/lib/formato";
 import { leerPagina, tramo } from "@/lib/paginas";
@@ -18,6 +19,7 @@ type Fila = Devolucion & {
   valor: number;
   creado_en: string;
   ordenes: { id: string; numero: number; clientes: { nombre: string } | null } | null;
+  cambios: { numero: number } | null;
   devolucion_items: { cantidad: number }[];
 };
 
@@ -32,7 +34,7 @@ export default async function Devoluciones({ searchParams }: PageProps<"/devoluc
   const { data, count, error } = await devolucionesDe(
     supabase,
     vista,
-    "id, numero, tipo, estado, regreso, motivo, valor, creado_en, ordenes(id, numero, clientes(nombre)), devolucion_items(cantidad)",
+    "id, numero, tipo, estado, regreso, motivo, valor, creado_en, ordenes(id, numero, clientes(nombre)), cambios!devoluciones_cambio_fk(numero), devolucion_items(cantidad)",
   )
     .order("creado_en", { ascending: false })
     .order("id")
@@ -66,7 +68,7 @@ export default async function Devoluciones({ searchParams }: PageProps<"/devoluc
                   <Link href={`/devoluciones/${d.id}`} className="font-mono text-primario-claro hover:underline">
                     {referencia(d, d.ordenes?.numero ?? 0)}
                   </Link>
-                  <span className="block text-xs text-texto-tenue">{d.tipo === "rechazo" ? "No recibida" : `de ${codigoOrden(d.ordenes?.numero ?? 0)}`}</span>
+                  <span className="block text-xs text-texto-tenue">{d.tipo === "rechazo" ? "No recibida" : `de ${codigoOrden(d.ordenes?.numero ?? 0)}`}{d.cambios && ` · ${codigoCambio(d.cambios.numero)}`}</span>
                 </Td>
                 <Td>{d.ordenes?.clientes?.nombre ?? "—"}</Td>
                 <Td className="text-texto-suave">{d.motivo}</Td>

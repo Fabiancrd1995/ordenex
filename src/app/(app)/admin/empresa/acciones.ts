@@ -23,6 +23,7 @@ const esquema = z.object({
   telefono: textoOpcional,
   direccion: textoOpcional,
   dias_devolucion: z.coerce.number("Escribe el plazo para devolver").int("El plazo debe ser en días enteros").min(1, "El plazo mínimo es 1 día").max(365, "El plazo máximo es 365 días"),
+  dias_reserva: z.coerce.number("Escribe los días de reserva").int("La reserva debe ser en días enteros").min(1, "La reserva mínima es 1 día").max(60, "La reserva máxima es 60 días"),
 });
 
 export async function guardarEmpresa(_: EstadoEmpresa, f: FormData): Promise<EstadoEmpresa> {
@@ -35,6 +36,7 @@ export async function guardarEmpresa(_: EstadoEmpresa, f: FormData): Promise<Est
       telefono: f.get("telefono") ?? "",
       direccion: f.get("direccion") ?? "",
       dias_devolucion: f.get("dias_devolucion"),
+      dias_reserva: f.get("dias_reserva"),
     });
     if (!r.success) return { error: primerError(r.error) };
     const supabase = await crearClienteServidor();

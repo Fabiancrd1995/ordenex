@@ -13,6 +13,7 @@ export type Empresa = {
   tema: CodigoTema;
   color_marca: string | null;
   dias_devolucion: number;
+  dias_reserva: number;
 };
 
 const PREDETERMINADA: Empresa = {
@@ -25,6 +26,7 @@ const PREDETERMINADA: Empresa = {
   tema: TEMA_INICIAL,
   color_marca: null,
   dias_devolucion: 30,
+  dias_reserva: 8,
 };
 
 export const obtenerEmpresa = cache(async (): Promise<Empresa> => {
@@ -38,6 +40,7 @@ export const obtenerEmpresa = cache(async (): Promise<Empresa> => {
       tema: esTema(data.tema) ? data.tema : TEMA_INICIAL,
       color_marca: esColor(data.color_marca) ? data.color_marca : null,
       dias_devolucion: data.dias_devolucion ?? PREDETERMINADA.dias_devolucion,
+      dias_reserva: data.dias_reserva ?? PREDETERMINADA.dias_reserva,
     };
   } catch {
     return PREDETERMINADA;

@@ -22,6 +22,7 @@ export type Tono = "neutro" | "primario" | "exito" | "alerta" | "peligro" | "vio
 export const ESTADOS_ORDEN: Record<string, { texto: string; tono: Tono }> = {
   pendiente_aprobacion: { texto: "Pendiente de aprobación", tono: "alerta" },
   rechazada: { texto: "Rechazada", tono: "peligro" },
+  reservada: { texto: "Reservada por cambio", tono: "alerta" },
   confirmada: { texto: "Confirmada", tono: "primario" },
   en_preparacion: { texto: "En preparación", tono: "violeta" },
   despachada: { texto: "Despachada", tono: "info" },

@@ -67,17 +67,18 @@ export default async function NuevaOrden({ searchParams }: PageProps<"/ordenes/n
       : Promise.resolve({ data: null }),
     supabase
       .from("campanas")
-      .select("nombre, descuento_pct, grupo_id, producto_id, categoria_id")
+      .select("nombre, descuento_pct, desde_unidades, grupo_id, producto_id, categoria_id")
       .eq("activa", true)
       .lte("inicia", hoy)
       .gte("termina", hoy),
   ]);
   // Campañas vigentes que aplican al grupo del vendedor (la base de datos vuelve a validarlo al guardar)
   const vigentes = (campanas ?? []).filter((c) => !c.grupo_id || c.grupo_id === sesion.grupoId);
-  const campanaDe = (p: { id: string; categoria_id: string | null }) =>
+  const campanasDe = (p: { id: string; categoria_id: string | null }) =>
     vigentes
       .filter((c) => (!c.producto_id || c.producto_id === p.id) && (!c.categoria_id || c.categoria_id === p.categoria_id))
-      .sort((a, b) => Number(b.descuento_pct) - Number(a.descuento_pct))[0];
+      .sort((a, b) => Number(b.descuento_pct) - Number(a.descuento_pct))
+      .map((c) => ({ nombre: c.nombre, pct: Number(c.descuento_pct), desde: c.desde_unidades }));
 
   const lista: ProductoVenta[] = (productos ?? []).map((p) => ({
     id: p.id,
@@ -87,7 +88,7 @@ export default async function NuevaOrden({ searchParams }: PageProps<"/ordenes/n
     precio: Number(p.precio),
     stock: p.stock,
     categoria: (p.categorias as unknown as { nombre: string } | null)?.nombre ?? null,
-    campana: campanaDe(p) ? { nombre: campanaDe(p)!.nombre, pct: Number(campanaDe(p)!.descuento_pct) } : null,
+    campanas: campanasDe(p),
   }));
 
   return (

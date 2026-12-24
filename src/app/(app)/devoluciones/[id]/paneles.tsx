@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { Ban, Check, ClipboardCheck, PackageOpen, Truck, X } from "lucide-react";
+import { calcularDevolucion, protegidasDe, type BaseCalculo } from "@/lib/calculo";
 import { RESPONSABLES } from "@/lib/devoluciones";
 import { pesos } from "@/lib/formato";
 import { useAccion } from "@/components/avisos";
+import { DetalleCalculo } from "@/components/calculo";
 import { FormularioConfirmado } from "@/components/confirmar";
 import { AreaTexto, Aviso, Boton, Campo, Entrada, Selector, cx } from "@/components/ui";
 import { anularDevolucion, recibirDevolucion, registrarRegreso, resolverDevolucion, revisarDevolucion } from "../acciones";
@@ -86,7 +88,7 @@ export function PanelAnular({ id }: { id: string }) {
   );
 }
 
-type Linea = { id: number; descripcion: string; sku: string | null; cantidad: number; valor: number };
+type Linea = { id: number; descripcion: string; sku: string | null; cantidad: number; repuestas: number; base: BaseCalculo | null }; // sin base: pedido no recibido
 type Reparto = { buenas: number; ko_fabrica: number; ko_transporte: number; no_aceptadas: number };
 const CERO: Reparto = { buenas: 0, ko_fabrica: 0, ko_transporte: 0, no_aceptadas: 0 };
 
@@ -97,7 +99,7 @@ const RESULTADOS: { k: keyof Reparto; t: string; ayuda: string }[] = [
   { k: "no_aceptadas", t: "Dañado por el cliente", ayuda: "Vuelve a él y sigue el cobro" },
 ];
 
-export function PanelRevision({ id, rechazo, items }: { id: string; rechazo: boolean; items: Linea[] }) {
+export function PanelRevision({ id, rechazo, cambio, items }: { id: string; rechazo: boolean; cambio: boolean; items: Linea[] }) {
   const [estado, accion, pendiente] = useAccion(revisarDevolucion);
   const [reparto, setReparto] = useState<Record<number, Reparto>>({});
   const de = (i: Linea) => reparto[i.id] ?? CERO;
@@ -106,7 +108,13 @@ export function PanelRevision({ id, rechazo, items }: { id: string; rechazo: boo
   // Si el pedido no se recibió, el daño no puede ser del cliente.
   const opciones = RESULTADOS.filter((r) => !rechazo || r.k !== "no_aceptadas");
   const incompleto = items.some((i) => faltan(i) !== 0);
-  const aDevolver = items.reduce((s, i) => s + (i.valor * (i.cantidad - de(i).no_aceptadas)) / i.cantidad, 0);
+  const calculos = items.flatMap((i) => {
+    if (!i.base) return [];
+    const aceptadas = i.cantidad - de(i).no_aceptadas;
+    return [{ nombre: i.descripcion, calculo: calcularDevolucion(i.base, aceptadas, protegidasDe(de(i).ko_fabrica + de(i).ko_transporte, i.repuestas, aceptadas)) }];
+  });
+  const aDevolver = calculos.reduce((s, x) => s + x.calculo.valor, 0);
+  const etiquetaValor = cambio ? "se le reconoce en el cambio" : "por devolver al cliente";
   const ko = suma("ko_fabrica") + suma("ko_transporte");
 
   const cambiar = (i: Linea, k: keyof Reparto, v: number) => {
@@ -121,10 +129,10 @@ export function PanelRevision({ id, rechazo, items }: { id: string; rechazo: boo
       accion={accion}
       titulo="¿Terminar la revisión?"
       mensaje={[
-        `Suben al inventario: ${suma("buenas")}`,
+        `${cambio ? "En buen estado, quedan apartadas" : "Suben al inventario"}: ${suma("buenas")}`,
         ko > 0 && `quedan en KO: ${ko}`,
         suma("no_aceptadas") > 0 && `vuelven al cliente: ${suma("no_aceptadas")}`,
-        !rechazo && `por devolver al cliente: ${pesos(aDevolver)}`,
+        !rechazo && `${etiquetaValor}: ${pesos(aDevolver)}`,
       ]
         .filter(Boolean)
         .join(" · ") + ". No se puede deshacer desde la app."}
@@ -193,10 +201,13 @@ export function PanelRevision({ id, rechazo, items }: { id: string; rechazo: boo
         <AreaTexto name="nota" required minLength={3} maxLength={300} placeholder="ej. Empaque abierto, producto sin uso" />
       </Campo>
       {!rechazo && !incompleto && (
-        <p className="flex justify-between gap-3 text-sm">
-          <span className="text-texto-suave">Por devolver al cliente</span>
-          <span className="font-semibold tabular-nums">{pesos(aDevolver)}</span>
-        </p>
+        <>
+          <p className="flex justify-between gap-3 text-sm">
+            <span className="text-texto-suave">{etiquetaValor.replace(/^./, (l) => l.toUpperCase())}</span>
+            <span className="font-semibold tabular-nums">{pesos(aDevolver)}</span>
+          </p>
+          <DetalleCalculo productos={calculos} />
+        </>
       )}
       {estado?.error && <Aviso>{estado.error}</Aviso>}
       <Boton type="submit" disabled={pendiente || incompleto}>

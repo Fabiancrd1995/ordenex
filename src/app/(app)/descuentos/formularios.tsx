@@ -69,6 +69,9 @@ export function FormularioCampana({
             <span className="pointer-events-none absolute right-3 top-2 text-sm text-texto-tenue">%</span>
           </div>
         </Campo>
+        <Campo etiqueta="Desde cuántas unidades" ayuda="1 = sin mínimo. Con 2 o más, si el cliente devuelve y se queda con menos, pierde el descuento." className="sm:col-span-2">
+          <Entrada name="desde_unidades" type="number" min={1} max={10000} defaultValue={1} required />
+        </Campo>
         <Campo etiqueta="Aplica a">
           <Selector name="alcance" value={alcance} onChange={(e) => setAlcance(e.target.value)}>
             <option value="todo">Todo el catálogo</option>

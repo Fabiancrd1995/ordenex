@@ -11,6 +11,7 @@ type Campana = {
   id: string;
   nombre: string;
   descuento_pct: number;
+  desde_unidades: number;
   inicia: string;
   termina: string;
   activa: boolean;
@@ -33,7 +34,7 @@ export default async function Descuentos() {
     supabase.from("topes_descuento").select("rol_id, tope_pct"),
     supabase
       .from("campanas")
-      .select("id, nombre, descuento_pct, inicia, termina, activa, grupo_id, grupos(nombre), categorias(nombre), productos(nombre), creador:perfiles!campanas_creado_por_fkey(nombre_completo)")
+      .select("id, nombre, descuento_pct, desde_unidades, inicia, termina, activa, grupo_id, grupos(nombre), categorias(nombre), productos(nombre), creador:perfiles!campanas_creado_por_fkey(nombre_completo)")
       .order("termina", { ascending: false })
       .limit(100),
     global
@@ -93,7 +94,10 @@ export default async function Descuentos() {
                         </div>
                       </Td>
                       <Td>{c.productos?.nombre ?? (c.categorias ? `Categoría ${c.categorias.nombre}` : "Todo el catálogo")}</Td>
-                      <Td className="text-right font-semibold tabular-nums">{Number(c.descuento_pct)}%</Td>
+                      <Td className="text-right font-semibold tabular-nums">
+                        {Number(c.descuento_pct)}%
+                        {c.desde_unidades > 1 && <span className="block whitespace-nowrap text-xs font-normal text-texto-tenue">desde {c.desde_unidades} u.</span>}
+                      </Td>
                       <Td className="whitespace-nowrap text-texto-suave">
                         {fecha(c.inicia + "T12:00:00", false)} – {fecha(c.termina + "T12:00:00", false)}
                       </Td>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { Ban, Bell, CircleCheck, CircleX, ClipboardCheck, PackageSearch, PackageCheck, PackageOpen, PackageX, Tags, Truck, Undo2, UserRoundPlus } from "lucide-react";
+import { ArrowLeftRight, Ban, Bell, CircleCheck, CircleX, ClipboardCheck, HandCoins, PackageSearch, PackageCheck, PackageOpen, PackageX, Tags, Truck, Undo2, UserRoundPlus } from "lucide-react";
 import type { Notificacion } from "@/lib/notificaciones";
 import { mostrarAviso } from "@/components/avisos";
 import { cx } from "@/components/ui";
@@ -63,6 +63,14 @@ const ASPECTO: Record<string, [typeof Bell, string]> = {
   devolucion_negada: [CircleX, "bg-peligro/15 text-peligro"],
   devolucion_por_recibir: [PackageOpen, "bg-primario/15 text-primario-claro"],
   devolucion_revisada: [Undo2, "bg-violeta/15 text-violeta-claro"],
+  cambio_solicitado: [ArrowLeftRight, "bg-alerta/15 text-alerta"],
+  cambio_aprobado: [CircleCheck, "bg-exito/15 text-exito"],
+  cambio_negado: [CircleX, "bg-peligro/15 text-peligro"],
+  cambio_por_confirmar: [ArrowLeftRight, "bg-alerta/15 text-alerta"],
+  cambio_pago: [HandCoins, "bg-alerta/15 text-alerta"],
+  cambio_en_marcha: [Truck, "bg-info/15 text-info"],
+  cambio_por_devolver: [HandCoins, "bg-alerta/15 text-alerta"],
+  cambio_cerrado: [ArrowLeftRight, "bg-exito/15 text-exito"],
   poco_stock: [PackageSearch, "bg-peligro/15 text-peligro"],
   prospecto_asignado: [UserRoundPlus, "bg-violeta/15 text-violeta-claro"],
 };

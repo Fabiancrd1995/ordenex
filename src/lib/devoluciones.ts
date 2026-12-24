@@ -1,9 +1,9 @@
 import { codigoOrden, type Tono } from "@/lib/formato";
 
-/** Etapas de un rechazo o una devolución. Las transiciones las controla la base de datos (supabase/007). */
+/** Etapas de un rechazo o una devolución. Las transiciones las controla la base de datos (supabase/007 y 008). */
 export type Devolucion = { numero: number | null; tipo: "rechazo" | "devolucion"; estado: string; regreso: string | null };
 
-export const ESTADOS_ABIERTOS = ["solicitada", "aprobada", "en_revision"];
+export const ESTADOS_ABIERTOS = ["solicitada", "aprobada", "en_revision", "en_decision"];
 export const LO_VEN = ["ordenes.ver_propias", "ordenes.ver_grupo", "ordenes.ver_todas", "logistica.ver"];
 
 export const codigoDevolucion = (n: number) => "DEV-" + String(n).padStart(6, "0");
@@ -21,11 +21,15 @@ export function estadoDevolucion(d: Omit<Devolucion, "numero">): { texto: string
       return d.tipo === "rechazo" ? { texto: "No recibida · en regreso", tono: "alerta" } : { texto: "Aprobada · por recibir", tono: "primario" };
     case "en_revision":
       return { texto: "En reacondicionamiento", tono: "violeta" };
+    case "en_decision":
+      return { texto: "Esperando al cliente", tono: "alerta" };
     case "aceptada":
       if (d.tipo === "rechazo") return { texto: "Devuelta", tono: "neutro" };
       return { texto: d.regreso ? "Aceptada en parte" : "Aceptada", tono: "exito" };
     case "no_aceptada":
       return { texto: "No aceptada", tono: "peligro" };
+    case "retirada":
+      return { texto: "Cancelada por el cliente", tono: "neutro" };
     case "negada":
       return { texto: "Negada", tono: "peligro" };
     default:

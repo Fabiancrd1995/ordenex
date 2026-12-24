@@ -51,6 +51,7 @@ const AVISOS: Record<string, { texto: string; clase: string; icono: typeof Check
   rechazada: { texto: "Este pedido no fue aprobado", clase: "tinte-peligro text-peligro border-peligro/30", icono: XCircle },
   no_recibida: { texto: "No se pudo entregar este pedido", clase: "tinte-alerta text-alerta border-alerta/30", icono: PackageX },
   devuelta: { texto: "Este pedido fue devuelto", clase: "tinte-alerta text-alerta border-alerta/30", icono: PackageX },
+  reservada: { texto: "Pedido reservado, pendiente de confirmación", clase: "tinte-alerta text-alerta border-alerta/30", icono: Clock },
   pendiente_aprobacion: { texto: "Pedido pendiente de confirmación", clase: "tinte-alerta text-alerta border-alerta/30", icono: Clock },
 };
 const AUTENTICO = { texto: "Comprobante auténtico", clase: "tinte-exito text-exito border-exito/30", icono: BadgeCheck };
