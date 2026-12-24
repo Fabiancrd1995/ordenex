@@ -32,10 +32,12 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
   const k = r.kpis;
   const tarjetas = [
     { t: "Ventas", v: pesos(k.ventas), d: `${k.ordenes} orden(es) válidas` },
+    { t: "Devoluciones", v: pesos(k.devuelto), d: `${k.devoluciones} aceptada(s) · ${k.noRecibidas} pedido(s) no recibido(s)` },
+    { t: "Ventas netas", v: pesos(k.ventas - k.devuelto), d: "ventas menos devoluciones" },
     { t: "Ticket promedio", v: pesos(k.ticket), d: "por orden" },
     { t: "Descuento otorgado", v: `${k.descuentoPct.toFixed(1)}%`, d: "sobre el valor bruto" },
     { t: "Conversión de prospectos", v: k.conversion === null ? "—" : `${k.conversion.toFixed(0)}%`, d: `${k.prospectos} prospecto(s) en el periodo` },
-    { t: "Comisiones causadas", v: pesos(k.comisiones), d: "órdenes entregadas" },
+    { t: "Comisiones causadas", v: pesos(k.comisiones), d: "entregas, menos devoluciones" },
     { t: "Por despachar", v: String(k.porDespachar), d: "confirmadas o en alistamiento" },
     { t: "Pendientes de aprobación", v: String(k.pendientes), d: "descuento sobre el tope" },
     {
@@ -85,7 +87,7 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
       />
 
       <form className="mb-6 flex flex-wrap items-end gap-2">
-        <Selector name="rango" defaultValue={rango.clave} className="w-auto">
+        <Selector name="rango" defaultValue={rango.clave} className="sm:w-auto">
           {rangos().map((x) => (
             <option key={x.clave} value={x.clave}>
               {x.etiqueta}
@@ -93,10 +95,10 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
           ))}
           {rango.clave === "personalizado" && <option value="personalizado">Personalizado</option>}
         </Selector>
-        <Entrada type="date" name="desde" defaultValue={rango.clave === "personalizado" ? rango.desde : ""} className="w-auto" aria-label="Desde" />
-        <Entrada type="date" name="hasta" defaultValue={rango.clave === "personalizado" ? rango.hasta : ""} className="w-auto" aria-label="Hasta" />
+        <Entrada type="date" name="desde" defaultValue={rango.clave === "personalizado" ? rango.desde : ""} className="sm:w-auto" aria-label="Desde" />
+        <Entrada type="date" name="hasta" defaultValue={rango.clave === "personalizado" ? rango.hasta : ""} className="sm:w-auto" aria-label="Hasta" />
         {r.alcance === "global" && (
-          <Selector name="grupo" defaultValue={grupo} className="w-auto">
+          <Selector name="grupo" defaultValue={grupo} className="sm:w-auto">
             <option value="">Todos los grupos</option>
             {(grupos.data ?? []).map((g) => (
               <option key={g.id} value={g.id}>
@@ -106,7 +108,7 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
           </Selector>
         )}
         {r.alcance !== "propio" && (
-          <Selector name="vendedor" defaultValue={vendedor} className="w-auto">
+          <Selector name="vendedor" defaultValue={vendedor} className="sm:w-auto">
             <option value="">Todos los vendedores</option>
             {vendedores.map((v) => (
               <option key={v.id} value={v.id}>
@@ -126,7 +128,7 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
       </form>
       <p className="-mt-4 mb-6 text-xs text-texto-tenue">Para un rango personalizado, elige las dos fechas (máximo un año).</p>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {tarjetas.map((t) => (
           <div key={t.t} className="rounded-xl border border-borde bg-superficie px-4 py-3">
             <div className="text-xs uppercase tracking-wide text-texto-suave">{t.t}</div>
@@ -140,7 +142,7 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
         <Tarjeta titulo={r.porMes ? "Ventas por mes" : "Ventas por día"} descripcion="Órdenes confirmadas, en proceso o entregadas" className="xl:col-span-2">
           <Columnas datos={r.serie} formato={compacto} etiquetaX={etiquetaX} resumen={`Ventas ${r.porMes ? "mensuales" : "diarias"}: total ${pesos(k.ventas)}`} />
         </Tarjeta>
-        <Tarjeta titulo="Meta del mes en curso" descripcion="Ventas del mes frente a la meta del grupo">
+        <Tarjeta titulo="Meta del mes en curso" descripcion="Ventas netas del mes frente a la meta del grupo">
           {r.metas.length === 0 ? (
             <p className="text-sm text-texto-tenue">No hay grupos en tu alcance.</p>
           ) : (
@@ -165,6 +167,9 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
         </Tarjeta>
         <Tarjeta titulo="Prospectos por origen" descripcion="De dónde llegan los interesados">
           <Barras datos={r.origenes} formato={(v) => String(v)} vacio="Sin prospectos en el periodo." />
+        </Tarjeta>
+        <Tarjeta titulo="Motivos de devolución" descripcion="Productos devueltos y pedidos no recibidos">
+          <Barras datos={r.motivos} formato={(v) => String(v)} vacio="Sin devoluciones en el periodo." />
         </Tarjeta>
       </div>
     </>

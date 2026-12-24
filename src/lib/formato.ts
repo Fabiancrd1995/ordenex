@@ -27,6 +27,8 @@ export const ESTADOS_ORDEN: Record<string, { texto: string; tono: Tono }> = {
   despachada: { texto: "Despachada", tono: "info" },
   entregada: { texto: "Entregada", tono: "exito" },
   cancelada: { texto: "Cancelada", tono: "neutro" },
+  no_recibida: { texto: "No recibida", tono: "alerta" },
+  devuelta: { texto: "Devuelta", tono: "neutro" },
 };
 
 export const ESTADOS_PROSPECTO: Record<string, { texto: string; tono: Tono }> = {

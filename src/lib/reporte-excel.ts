@@ -1,8 +1,9 @@
 import "server-only";
 import type { Empresa } from "@/lib/empresa";
 import { ESTADOS_ORDEN, ZONA, codigoOrden } from "@/lib/formato";
+import { estadoDevolucion, referencia } from "@/lib/devoluciones";
 import type { Rango } from "@/lib/periodos";
-import { ESTADOS_VENTA, resumirVendedores, type OrdenReporte } from "@/lib/reportes";
+import { ESTADOS_VENTA, resumirVendedores, valorDevuelto, type DevolucionReporte, type OrdenReporte } from "@/lib/reportes";
 import { TEMAS, mezclar, variablesTema } from "@/lib/tema";
 import { columna, crearXlsx, fechaExcel, type Celda, type Estilo, type Hoja } from "@/lib/xlsx";
 
@@ -33,10 +34,11 @@ function hojaTabla(nombre: string, columnas: Columna[], datos: (string | number 
   };
 }
 
-export function reporteExcel(p: { empresa: Empresa; rango: Rango; ordenes: OrdenReporte[]; alcance: "global" | "grupo" | "propio"; filtros: string[]; autor: string }) {
+export function reporteExcel(p: { empresa: Empresa; rango: Rango; ordenes: OrdenReporte[]; devoluciones: DevolucionReporte[]; alcance: "global" | "grupo" | "propio"; filtros: string[]; autor: string }) {
   const ventas = p.ordenes.filter((o) => ESTADOS_VENTA.includes(o.estado));
   const suma = (f: (o: OrdenReporte) => number) => ventas.reduce((s, o) => s + f(o), 0);
   const total = suma((o) => Number(o.total));
+  const devuelto = valorDevuelto(p.devoluciones);
   const comision = (o: OrdenReporte) => Math.round(o.orden_items.reduce((s, i) => s + (Number(i.total) * Number(i.comision_pct)) / 100, 0));
   const dia = (d: string) => new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
   const ahora = new Intl.DateTimeFormat("es-CO", { dateStyle: "short", timeStyle: "short", timeZone: ZONA }).format(new Date());
@@ -52,14 +54,18 @@ export function reporteExcel(p: { empresa: Empresa; rango: Rango; ordenes: Orden
       [],
       [{ v: "Indicador", e: "encabezado" }, { v: "Valor", e: "encabezadoNumero" }],
       indicador("Ventas", total, "moneda"),
+      indicador("Devoluciones aceptadas en el periodo", devuelto, "moneda"),
+      indicador("Ventas netas", total - devuelto, "moneda"),
       indicador("Órdenes vendidas", ventas.length, "entero"),
       indicador("Ticket promedio", ventas.length ? Math.round(total / ventas.length) : 0, "moneda"),
       indicador("Descuentos otorgados", suma((o) => Number(o.descuento_total)), "moneda"),
       indicador("Unidades vendidas", suma((o) => o.orden_items.reduce((s, i) => s + i.cantidad, 0)), "entero"),
       indicador("Órdenes pendientes de aprobación", p.ordenes.filter((o) => o.estado === "pendiente_aprobacion").length, "entero"),
       indicador("Órdenes canceladas o rechazadas", p.ordenes.filter((o) => o.estado === "cancelada" || o.estado === "rechazada").length, "entero"),
+      indicador("Pedidos no recibidos por el cliente", p.devoluciones.filter((d) => d.tipo === "rechazo").length, "entero"),
       [],
       [{ v: "Cuentan como venta las órdenes confirmadas, en preparación, despachadas y entregadas.", e: "tenue" }],
+      [{ v: "Las devoluciones se restan en el periodo en que se cierran, aunque la venta sea anterior.", e: "tenue" }],
       [{ v: `Generado el ${ahora} por ${p.autor}`, e: "tenue" }],
     ],
   };
@@ -143,7 +149,47 @@ export function reporteExcel(p: { empresa: Empresa; rango: Rango; ordenes: Orden
     { texto: "Total", columnas: [3, 5] },
   );
 
+  const devoluciones = hojaTabla(
+    "Devoluciones",
+    [
+      { t: "Referencia", ancho: 17 },
+      { t: "Orden", ancho: 17 },
+      { t: "Cerrada", ancho: 18, e: "fecha" },
+      { t: "Tipo", ancho: 16 },
+      { t: "Resultado", ancho: 20 },
+      { t: "Cliente", ancho: 32 },
+      { t: "Vendedor", ancho: 26 },
+      { t: "Motivo", ancho: 28 },
+      { t: "Productos", ancho: 48 },
+      { t: "Al inventario", ancho: 17, e: "entero" },
+      { t: "KO", ancho: 9, e: "entero" },
+      { t: "No aceptadas", ancho: 17, e: "entero" },
+      { t: "Por devolver", ancho: 17, e: "moneda" },
+      { t: "Comisión descontada", ancho: 23, e: "moneda" },
+    ],
+    p.devoluciones.map((d) => {
+      const unidades = (f: (i: DevolucionReporte["devolucion_items"][number]) => number) => d.devolucion_items.reduce((s, i) => s + f(i), 0);
+      return [
+        referencia(d, d.ordenes.numero),
+        codigoOrden(d.ordenes.numero),
+        fechaExcel(d.cerrada_en),
+        d.tipo === "rechazo" ? "No recibida" : "Devolución",
+        estadoDevolucion(d).texto,
+        d.ordenes.clientes?.nombre ?? null,
+        d.ordenes.vendedor?.nombre_completo ?? null,
+        d.motivo,
+        d.devolucion_items.map((i) => `${i.cantidad} x ${i.descripcion}`).join(", "),
+        unidades((i) => i.buenas),
+        unidades((i) => i.ko_fabrica + i.ko_transporte),
+        unidades((i) => i.no_aceptadas),
+        Number(d.valor_aceptado),
+        Number(d.comision_descontada),
+      ];
+    }),
+    { texto: "Total", columnas: [9, 10, 11, 12, 13] },
+  );
+
   const marca = p.empresa.color_marca ?? TEMAS[p.empresa.tema].marca;
   const sobreMarca = variablesTema("claro", marca)["--color-sobre-marca"];
-  return crearXlsx([resumen, ordenes, ...(p.alcance === "propio" ? [] : [vendedores]), productos], { marca, sobreMarca, suave: mezclar("#ffffff", marca, 0.14) });
+  return crearXlsx([resumen, ordenes, ...(p.alcance === "propio" ? [] : [vendedores]), productos, devoluciones], { marca, sobreMarca, suave: mezclar("#ffffff", marca, 0.14) });
 }

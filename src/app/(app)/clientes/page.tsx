@@ -21,9 +21,10 @@ type Fila = {
   telefono: string | null;
   ciudad: string | null;
   perfiles: { nombre_completo: string } | null;
-  ordenes: { total: number; estado: string; creado_en: string }[];
+  ordenes: { total: number; estado: string; creado_en: string; devoluciones: { valor_aceptado: number }[] }[];
 };
 
+const devuelto = (xs: { valor_aceptado: number }[]) => xs.reduce((s, d) => s + Number(d.valor_aceptado), 0);
 const VALIDAS = ["confirmada", "en_preparacion", "despachada", "entregada"];
 
 export default async function Clientes({ searchParams }: PageProps<"/clientes">) {
@@ -36,7 +37,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
   const enlace = (n: number) => `/clientes?${new URLSearchParams({ ...(q ? { q } : {}), pagina: String(n) })}`;
 
   const supabase = await crearClienteServidor();
-  const columnas = "id, tipo_documento, documento, nombre, telefono, ciudad, perfiles(nombre_completo), ordenes(total, estado, creado_en)";
+  const columnas = "id, tipo_documento, documento, nombre, telefono, ciudad, perfiles(nombre_completo), ordenes(total, estado, creado_en, devoluciones(valor_aceptado))";
   const { data, count } = await buscarEn(supabase, "clientes", q, columnas)
     .order("nombre")
     .order("id")
@@ -83,7 +84,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
         <tbody>
           {filas.map((c) => {
             const validas = c.ordenes.filter((o) => VALIDAS.includes(o.estado));
-            const total = validas.reduce((s, o) => s + Number(o.total), 0);
+            const total = validas.reduce((s, o) => s + Number(o.total) - devuelto(o.devoluciones), 0);
             const ultima = validas.map((o) => o.creado_en).sort().at(-1);
             return (
               <tr key={c.id} className="hover:bg-superficie-2/60">

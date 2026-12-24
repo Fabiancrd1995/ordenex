@@ -70,6 +70,51 @@ export async function cargarOrdenes(sesion: Sesion, f: Filtro) {
   return ordenes;
 }
 
+export type DevolucionReporte = {
+  numero: number | null;
+  tipo: "rechazo" | "devolucion";
+  estado: string;
+  regreso: string | null;
+  motivo: string;
+  valor: number;
+  valor_aceptado: number;
+  comision_descontada: number;
+  cerrada_en: string;
+  ordenes: { numero: number; vendedor_id: string | null; grupo_id: string | null; clientes: { nombre: string } | null; vendedor: { nombre_completo: string } | null };
+  devolucion_items: { descripcion: string; cantidad: number; buenas: number; ko_fabrica: number; ko_transporte: number; no_aceptadas: number }[];
+};
+
+/** Rechazos y devoluciones que logística terminó de revisar en el periodo: cuentan en el mes en que se cierran, no en el de la venta. */
+export async function cargarDevoluciones(sesion: Sesion, f: Filtro) {
+  const alcance = alcanceReportes(sesion);
+  const supabase = await crearClienteServidor();
+  const devoluciones: DevolucionReporte[] = [];
+  while (devoluciones.length < MAXIMO_ORDENES) {
+    let q = supabase
+      .from("devoluciones")
+      .select(
+        `id, numero, tipo, estado, regreso, motivo, valor, valor_aceptado, comision_descontada, cerrada_en,
+         ordenes!inner(numero, vendedor_id, grupo_id, clientes(nombre), vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo)),
+         devolucion_items(descripcion, cantidad, buenas, ko_fabrica, ko_transporte, no_aceptadas)`,
+      )
+      .in("estado", ["aceptada", "no_aceptada"])
+      .gte("cerrada_en", inicioDia(f.desde))
+      .lt("cerrada_en", inicioDia(sumarDias(f.hasta, 1)))
+      .order("cerrada_en")
+      .order("id");
+    if (alcance === "propio") q = q.eq("ordenes.vendedor_id", sesion.id);
+    if (f.grupo && alcance === "global") q = q.eq("ordenes.grupo_id", f.grupo);
+    if (f.vendedor && alcance !== "propio") q = q.eq("ordenes.vendedor_id", f.vendedor);
+    const { data, error } = await q.range(devoluciones.length, devoluciones.length + 999);
+    if (error) throw error;
+    devoluciones.push(...(data as unknown as DevolucionReporte[]));
+    if (data.length < 1000) break;
+  }
+  return devoluciones;
+}
+
+export const valorDevuelto = (xs: DevolucionReporte[]) => xs.reduce((s, d) => s + Number(d.valor_aceptado), 0);
+
 /** Totales por vendedor, de mayor a menor venta. */
 export function resumirVendedores(ordenes: OrdenReporte[]) {
   const m = new Map<string, { nombre: string; ordenes: number; ventas: number; descuentos: number; entregadas: number; canceladas: number }>();
@@ -110,8 +155,10 @@ export async function cargarReporte(sesion: Sesion, f: Filtro) {
   if (f.vendedor && alcance !== "propio") qc = qc.eq("vendedor_id", f.vendedor);
 
   const mes = hoyLocal().slice(0, 7);
-  const [ordenes, { data: prospectos }, { data: comisiones }, { data: grupos }, { data: delMes }] = await Promise.all([
+  const [ordenes, devoluciones, devueltasMes, { data: prospectos }, { data: comisiones }, { data: grupos }, { data: delMes }] = await Promise.all([
     cargarOrdenes(sesion, f),
+    cargarDevoluciones(sesion, f),
+    cargarDevoluciones(sesion, { desde: `${mes}-01`, hasta: hoyLocal() }),
     qp,
     qc,
     supabase.from("grupos").select("id, nombre, meta_mensual, coordinador_id").eq("activo", true).order("nombre"),
@@ -166,6 +213,7 @@ export async function cargarReporte(sesion: Sesion, f: Filtro) {
   const vendedores = agrupar(ventas, (o) => o.vendedor?.nombre_completo ?? "Sin vendedor", (o) => Number(o.total));
   const productos = agrupar(items, (i) => i.descripcion, (i) => Number(i.total));
   const categorias = agrupar(items, (i) => i.productos?.categorias?.nombre ?? "Sin categoría", (i) => Number(i.total));
+  const motivos = agrupar(devoluciones, (d) => d.motivo, () => 1);
   const origenes = agrupar(pros, (p) => ORIGENES[p.origen] ?? p.origen, () => 1);
 
   // Metas del mes: grupos en el alcance del usuario
@@ -176,7 +224,9 @@ export async function cargarReporte(sesion: Sesion, f: Filtro) {
     const vendido = (delMes ?? [])
       .filter((o) => o.grupo_id === g.id && (alcance !== "propio" || o.vendedor_id === sesion.id))
       .reduce((s, o) => s + Number(o.total), 0);
-    return { id: g.id, nombre: g.nombre, meta: Number(g.meta_mensual), vendido };
+    // La meta se cumple con ventas netas: lo que se devolvió este mes se resta.
+    const devuelto = valorDevuelto(devueltasMes.filter((d) => d.ordenes.grupo_id === g.id));
+    return { id: g.id, nombre: g.nombre, meta: Number(g.meta_mensual), vendido: Math.max(0, vendido - devuelto) };
   });
 
   return {
@@ -192,6 +242,9 @@ export async function cargarReporte(sesion: Sesion, f: Filtro) {
       porDespachar: ordenes.filter((o) => ["confirmada", "en_preparacion"].includes(o.estado)).length,
       prospectos: pros.length,
       conversion: ganados + perdidos ? (ganados / (ganados + perdidos)) * 100 : null,
+      devuelto: valorDevuelto(devoluciones),
+      devoluciones: devoluciones.filter((d) => d.tipo === "devolucion" && d.estado === "aceptada").length,
+      noRecibidas: devoluciones.filter((d) => d.tipo === "rechazo").length,
       comisiones: (comisiones ?? []).reduce((s, c) => s + Number(c.valor), 0),
       horasEntrega,
     },
@@ -201,6 +254,7 @@ export async function cargarReporte(sesion: Sesion, f: Filtro) {
     productos: productos.slice(0, 8),
     categorias,
     origenes,
+    motivos,
     metas,
   };
 }

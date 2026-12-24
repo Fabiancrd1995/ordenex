@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, FileText, Undo2 } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { diasParaDevolver, porDevolver } from "@/lib/devolucion-orden";
+import { estadoDevolucion, referencia, type Devolucion } from "@/lib/devoluciones";
+import { obtenerEmpresa } from "@/lib/empresa";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos } from "@/lib/formato";
-import { Boton, Encabezado, Etiqueta, Tabla, Tarjeta, Td, Th } from "@/components/ui";
+import { Boton, Encabezado, Etiqueta, Tabla, Tarjeta, Td, Th, cx } from "@/components/ui";
 import { PanelLogistica } from "../../logistica/panel";
 import { LineaTiempo, type Evento } from "@/components/linea-tiempo";
 import { PanelAprobacion, PanelCancelar } from "./acciones-orden";
@@ -17,20 +20,37 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
   const sesion = await exigirPermiso("ordenes.ver_propias", "ordenes.ver_grupo", "ordenes.ver_todas", "logistica.ver");
   const supabase = await crearClienteServidor();
 
-  const { data: o } = await supabase
-    .from("ordenes")
-    .select(
-      `id, numero, estado, subtotal, descuento_total, total, notas, direccion_envio, ciudad_envio, transportadora, guia, requiere_envio,
-       motivo_estado, creado_en, confirmada_en, preparacion_en, recibido_por, nota_entrega, despachada_en, entregada_en, cancelada_en, vendedor_id, prospecto_id,
-       clientes(id, nombre, tipo_documento, documento, telefono, correo),
-       vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo),
-       aprobador:perfiles!ordenes_aprobada_por_fkey(nombre_completo),
-       grupos(nombre),
-       orden_items(id, descripcion, tipo, cantidad, precio_unitario, descuento_pct, total, productos(sku))`,
-    )
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: o }, { data: dev }, empresa] = await Promise.all([
+    supabase
+      .from("ordenes")
+      .select(
+        `id, numero, estado, subtotal, descuento_total, total, notas, direccion_envio, ciudad_envio, transportadora, guia, requiere_envio,
+         motivo_estado, creado_en, confirmada_en, preparacion_en, recibido_por, nota_entrega, despachada_en, entregada_en, cancelada_en, vendedor_id, prospecto_id,
+         clientes(id, nombre, tipo_documento, documento, telefono, correo),
+         vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo),
+         aprobador:perfiles!ordenes_aprobada_por_fkey(nombre_completo),
+         grupos(nombre),
+         orden_items(id, descripcion, tipo, cantidad, precio_unitario, descuento_pct, total, productos(sku))`,
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("devoluciones")
+      .select("id, numero, tipo, estado, regreso, motivo, valor, valor_aceptado, creado_en, cerrada_en, devolucion_items(orden_item_id, cantidad)")
+      .eq("orden_id", id)
+      .order("creado_en", { ascending: false }),
+    obtenerEmpresa(),
+  ]);
   if (!o) notFound();
+  const devoluciones = (dev ?? []) as (Devolucion & {
+    id: string;
+    motivo: string;
+    valor: number;
+    valor_aceptado: number;
+    creado_en: string;
+    cerrada_en: string | null;
+    devolucion_items: { orden_item_id: number; cantidad: number }[];
+  })[];
 
   const cliente = o.clientes as unknown as { id: string; nombre: string; tipo_documento: string; documento: string | null; telefono: string | null; correo: string | null };
   const vendedor = (o.vendedor as unknown as { nombre_completo: string } | null)?.nombre_completo;
@@ -58,12 +78,28 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
       ? "entrega"
       : null;
 
+  const plazo = diasParaDevolver(o.entregada_en, empresa.dias_devolucion);
+  const puedeDevolver =
+    o.estado === "entregada" && plazo >= 0 && tiene(sesion, "devoluciones.solicitar") && porDevolver(items, devoluciones).some((l) => l.disponible > 0);
+  const rechazo = devoluciones.find((d) => d.tipo === "rechazo");
+
   const eventos: Evento[] = [
     { id: "c", titulo: "Orden creada", texto: vendedor ? `Por ${vendedor}` : null, fecha: o.creado_en, tono: "primario" as const },
     o.confirmada_en && { id: "f", titulo: "Confirmada", texto: aprobador ? `Descuento aprobado por ${aprobador}` : null, fecha: o.confirmada_en, tono: "primario" as const },
     o.preparacion_en && { id: "p", titulo: "En alistamiento", fecha: o.preparacion_en, tono: "violeta" as const },
     o.despachada_en && { id: "d", titulo: "Despachada", texto: [o.transportadora, o.guia].filter(Boolean).join(" · ") || null, fecha: o.despachada_en, tono: "info" as const },
     o.entregada_en && { id: "e", titulo: "Entregada", texto: [o.recibido_por && `Recibió ${o.recibido_por}`, o.nota_entrega].filter(Boolean).join(" · ") || null, fecha: o.entregada_en, tono: "exito" as const },
+    rechazo && { id: "n", titulo: "No recibida", texto: rechazo.motivo, fecha: rechazo.creado_en, tono: "alerta" as const },
+    ...devoluciones
+      .filter((d) => d.cerrada_en && d.estado !== "anulada")
+      .reverse()
+      .map((d) => ({
+        id: d.id,
+        titulo: d.tipo === "rechazo" ? "Devuelta" : `Devolución ${estadoDevolucion(d).texto.toLowerCase()}`,
+        texto: d.tipo === "rechazo" ? "Logística revisó los productos" : `${referencia(d, o.numero)} · ${pesos(d.valor_aceptado)} por devolver al cliente`,
+        fecha: d.cerrada_en!,
+        tono: estadoDevolucion(d).tono,
+      })),
     o.cancelada_en && { id: "x", titulo: "Cancelada", texto: o.motivo_estado, fecha: o.cancelada_en, tono: "neutro" as const },
   ]
     .filter(Boolean)
@@ -202,6 +238,33 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
           {panelLogistico && ["confirmada", "en_preparacion", "despachada"].includes(o.estado) && (
             <Tarjeta titulo="Logística" descripcion={o.requiere_envio ? "Alistamiento, despacho y entrega." : "Orden de servicios: márcala cuando se preste."}>
               <PanelLogistica key={o.estado} id={o.id} estado={o.estado} requiereEnvio={o.requiere_envio} soloEntrega={panelLogistico === "entrega"} />
+            </Tarjeta>
+          )}
+          {(devoluciones.length > 0 || puedeDevolver) && (
+            <Tarjeta titulo="Devoluciones" descripcion={puedeDevolver ? (plazo === 0 ? "Hoy vence el plazo para devolver." : `Quedan ${plazo} de ${empresa.dias_devolucion} días para devolver.`) : undefined}>
+              {devoluciones.length > 0 && (
+                <ul className="-my-1 divide-y divide-borde text-sm">
+                  {devoluciones.map((d) => (
+                    <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                      <div>
+                        <Link href={`/devoluciones/${d.id}`} className="font-mono text-primario-claro hover:underline">
+                          {d.tipo === "rechazo" ? "Pedido no recibido" : referencia(d, o.numero)}
+                        </Link>
+                        <span className="block text-xs text-texto-tenue">{d.motivo}</span>
+                      </div>
+                      <Etiqueta tono={estadoDevolucion(d).tono}>{estadoDevolucion(d).texto}</Etiqueta>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {puedeDevolver && (
+                <Link
+                  href={`/devoluciones/nueva?orden=${o.id}`}
+                  className={cx("flex items-center justify-center gap-2 rounded-lg border border-borde-fuerte bg-superficie-3 px-4 py-2 text-sm font-medium hover:bg-borde", devoluciones.length > 0 && "mt-4")}
+                >
+                  <Undo2 className="h-4 w-4" /> Solicitar devolución
+                </Link>
+              )}
             </Tarjeta>
           )}
           <Tarjeta titulo="Seguimiento">

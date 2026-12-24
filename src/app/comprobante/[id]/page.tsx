@@ -24,7 +24,7 @@ type Item = {
 };
 
 // Una orden que no está en firme no debe pasar por un comprobante válido.
-const SELLOS: Record<string, string> = { cancelada: "CANCELADA", rechazada: "RECHAZADA", pendiente_aprobacion: "PENDIENTE" };
+const SELLOS: Record<string, string> = { cancelada: "CANCELADA", rechazada: "RECHAZADA", pendiente_aprobacion: "PENDIENTE", no_recibida: "NO RECIBIDA", devuelta: "DEVUELTA" };
 
 const IMPRESION = `
 @page {

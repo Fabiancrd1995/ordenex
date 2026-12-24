@@ -28,7 +28,7 @@ export default async function DetalleCliente({ params }: PageProps<"/clientes/[i
   const [{ data: ordenes }, { data: prospectos }] = await Promise.all([
     supabase
       .from("ordenes")
-      .select("id, numero, estado, total, creado_en, entregada_en, transportadora, guia, orden_items(cantidad)")
+      .select("id, numero, estado, total, creado_en, entregada_en, transportadora, guia, orden_items(cantidad), devoluciones(valor_aceptado)")
       .eq("cliente_id", id)
       .order("creado_en", { ascending: false }),
     supabase
@@ -38,7 +38,8 @@ export default async function DetalleCliente({ params }: PageProps<"/clientes/[i
   ]);
 
   const validas = (ordenes ?? []).filter((o) => VALIDAS.includes(o.estado));
-  const total = validas.reduce((s, o) => s + Number(o.total), 0);
+  const devuelto = validas.flatMap((o) => o.devoluciones).reduce((s, d) => s + Number(d.valor_aceptado), 0);
+  const total = validas.reduce((s, o) => s + Number(o.total), 0) - devuelto;
   const actividades = (prospectos ?? [])
     .flatMap((p) => (p.prospecto_actividades as unknown as { id: number; tipo: string; descripcion: string; creado_en: string; perfiles: { nombre_completo: string } | null }[]) ?? [])
     .sort((a, b) => b.creado_en.localeCompare(a.creado_en));
@@ -65,7 +66,7 @@ export default async function DetalleCliente({ params }: PageProps<"/clientes/[i
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         {[
-          ["Total comprado", pesos(total)],
+          [devuelto > 0 ? `Total comprado, menos ${pesos(devuelto)} devueltos` : "Total comprado", pesos(total)],
           ["Órdenes válidas", String(validas.length)],
           ["Ticket promedio", pesos(validas.length ? total / validas.length : 0)],
         ].map(([t, v]) => (

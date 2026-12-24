@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { PackageCheck, PackageOpen, Truck } from "lucide-react";
+import { PackageCheck, PackageOpen, PackageX, Truck } from "lucide-react";
 import { useAccion } from "@/components/avisos";
-import { Aviso, Boton, Entrada } from "@/components/ui";
+import { Aviso, Boton, Entrada, Selector } from "@/components/ui";
+import { MOTIVOS_RECHAZO } from "@/lib/devoluciones";
+import { registrarNoRecibida } from "../devoluciones/acciones";
 import { avanzarOrden } from "./acciones";
 
 /** Acciones logísticas según el estado actual de la orden. */
@@ -18,8 +20,12 @@ export function PanelLogistica({
   requiereEnvio: boolean;
   soloEntrega?: boolean; // el vendedor solo puede marcar entregadas las órdenes de servicios
 }) {
-  const [resultado, accion, pendiente] = useAccion(avanzarOrden);
-  const [modo, setModo] = useState<"" | "despachar" | "entregar">("");
+  const [avance, avanzar, avanzando] = useAccion(avanzarOrden);
+  const [rechazo, rechazar, rechazando] = useAccion(registrarNoRecibida);
+  const [modo, setModo] = useState<"" | "despachar" | "entregar" | "no_recibida">("");
+  const noRecibida = modo === "no_recibida";
+  const resultado = noRecibida ? rechazo : avance;
+  const pendiente = avanzando || rechazando;
 
   const puedeAlistar = !soloEntrega && estado === "confirmada" && requiereEnvio;
   const puedeDespachar = !soloEntrega && estado === "en_preparacion" && requiereEnvio;
@@ -28,7 +34,7 @@ export function PanelLogistica({
   if (!puedeAlistar && !puedeDespachar && !puedeEntregar) return null;
 
   return (
-    <form action={accion} className="space-y-3">
+    <form action={noRecibida ? rechazar : avanzar} className="space-y-3">
       <input type="hidden" name="id" value={id} />
       {modo === "despachar" && (
         <>
@@ -42,6 +48,19 @@ export function PanelLogistica({
           <input type="hidden" name="estado" value="entregada" />
           <Entrada name="recibido_por" placeholder="¿Quién recibió? (opcional)" />
           <Entrada name="nota" placeholder="Observación de la entrega (opcional)" />
+        </>
+      )}
+      {noRecibida && (
+        <>
+          <Selector name="motivo" required defaultValue="" aria-label="¿Por qué no la recibió?">
+            <option value="" disabled>
+              ¿Por qué no la recibió?
+            </option>
+            {MOTIVOS_RECHAZO.map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </Selector>
+          <Entrada name="detalle" maxLength={300} aria-label="Observación" placeholder="Observación (opcional)" />
         </>
       )}
       {resultado?.error && <Aviso>{resultado.error}</Aviso>}
@@ -64,6 +83,11 @@ export function PanelLogistica({
               {estado === "en_preparacion" ? "Entregada en el punto…" : "Marcar entregada…"}
             </Boton>
           )}
+          {!soloEntrega && estado === "despachada" && (
+            <Boton type="button" variante="secundario" onClick={() => setModo("no_recibida")}>
+              <PackageX className="h-4 w-4" /> No la recibió…
+            </Boton>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
@@ -71,7 +95,7 @@ export function PanelLogistica({
             Volver
           </Boton>
           <Boton type="submit" disabled={pendiente}>
-            {modo === "despachar" ? "Confirmar despacho" : "Confirmar entrega"}
+            {{ despachar: "Confirmar despacho", entregar: "Confirmar entrega", no_recibida: "No recibida" }[modo]}
           </Boton>
         </div>
       )}

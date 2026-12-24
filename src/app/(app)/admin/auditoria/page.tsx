@@ -31,6 +31,15 @@ const ACCIONES: Record<string, { texto: string; tono: "neutro" | "primario" | "e
   aprobar_descuento: { texto: "Aprobar descuento", tono: "violeta" },
   rechazar_descuento: { texto: "Rechazar descuento", tono: "peligro" },
   cancelar_orden: { texto: "Cancelar orden", tono: "peligro" },
+  no_recibida: { texto: "Pedido no recibido", tono: "alerta" },
+  solicitar_devolucion: { texto: "Solicitar devolución", tono: "alerta" },
+  aprobar_devolucion: { texto: "Aprobar devolución", tono: "violeta" },
+  negar_devolucion: { texto: "Negar devolución", tono: "peligro" },
+  anular_devolucion: { texto: "Anular devolución", tono: "neutro" },
+  recibir_devolucion: { texto: "Recibir devolución", tono: "primario" },
+  revisar_devolucion: { texto: "Revisar devolución", tono: "primario" },
+  regresar_devolucion: { texto: "Regresar al cliente", tono: "primario" },
+  cerrar_ko: { texto: "Cerrar KO", tono: "primario" },
 };
 
 export default async function Auditoria({ searchParams }: PageProps<"/admin/auditoria">) {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { codigoDevolucion } from "@/lib/devoluciones";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos } from "@/lib/formato";
 import { finDeMes, inicioDia, nombreMes, sumarDias, ultimosMeses } from "@/lib/periodos";
 import { POR_PAGINA, leerPagina } from "@/lib/paginas";
@@ -19,7 +20,9 @@ type Comision = {
   causada_en: string;
   pagada_en: string | null;
   vendedor_id: string | null;
+  devolucion_id: string | null;
   vendedor: { nombre_completo: string } | null;
+  devoluciones: { numero: number } | null;
   ordenes: { id: string; numero: number; clientes: { nombre: string } | null } | null;
 };
 
@@ -41,13 +44,13 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
   const mes = typeof sp.mes === "string" && meses.includes(sp.mes) ? sp.mes : meses[0];
 
   const supabase = await crearClienteServidor();
-  const [{ data: com }, { data: abiertas }] = await Promise.all([
-    supabase
-      .from("comisiones")
-      .select("id, base, valor, estado, causada_en, pagada_en, vendedor_id, vendedor:perfiles!comisiones_vendedor_id_fkey(nombre_completo), ordenes(id, numero, clientes(nombre))")
-      .gte("causada_en", inicioDia(`${mes}-01`))
-      .lt("causada_en", inicioDia(sumarDias(finDeMes(mes), 1)))
-      .order("causada_en", { ascending: false }),
+  const columnas =
+    "id, base, valor, estado, causada_en, pagada_en, vendedor_id, devolucion_id, vendedor:perfiles!comisiones_vendedor_id_fkey(nombre_completo), devoluciones(numero), ordenes(id, numero, clientes(nombre))";
+  const [desde, hasta] = [inicioDia(`${mes}-01`), inicioDia(sumarDias(finDeMes(mes), 1))];
+  const [{ data: com, error }, { data: descuentos }, { data: abiertas }] = await Promise.all([
+    supabase.from("comisiones").select(columnas).gte("causada_en", desde).lt("causada_en", hasta).order("causada_en", { ascending: false }),
+    // Descuentos por devoluciones de otros meses que todavía no se han restado: entran en la siguiente liquidación
+    supabase.from("comisiones").select(columnas).eq("estado", "causada").lt("valor", 0).or(`causada_en.lt.${desde},causada_en.gte.${hasta}`),
     // Proyección: órdenes confirmadas que aún no se entregan (la comisión se causa al entregar)
     supabase
       .from("ordenes")
@@ -55,7 +58,9 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
       .in("estado", ["confirmada", "en_preparacion", "despachada"])
       .limit(500),
   ]);
+  if (error) throw error;
   const lista = (com ?? []) as unknown as Comision[];
+  const deOtrosMeses = (descuentos ?? []) as unknown as Comision[];
   // Logística puede ver órdenes abiertas, pero no comisiones: la proyección se limita al alcance de comisiones
   const visibles = (abiertas ?? []) as unknown as Proyectada[];
   const proyectadas = visibles.filter((o) => equipo || o.vendedor_id === sesion.id);
@@ -71,11 +76,11 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
   const totalProyectado = proyectadas.reduce((s, o) => s + valorProyectado(o), 0);
 
   // Resumen por vendedor
-  const porVendedor = new Map<string, { nombre: string; ordenes: number; base: number; valor: number; pendientes: number[]; pendiente: number }>();
+  const porVendedor = new Map<string, { nombre: string; ordenes: number; base: number; valor: number; pendientes: number[]; pendiente: number; arrastre: number }>();
   for (const c of lista) {
     const k = c.vendedor_id ?? "—";
-    const r = porVendedor.get(k) ?? { nombre: c.vendedor?.nombre_completo ?? "—", ordenes: 0, base: 0, valor: 0, pendientes: [], pendiente: 0 };
-    r.ordenes += 1;
+    const r = porVendedor.get(k) ?? { nombre: c.vendedor?.nombre_completo ?? "—", ordenes: 0, base: 0, valor: 0, pendientes: [], pendiente: 0, arrastre: 0 };
+    if (!c.devolucion_id) r.ordenes += 1;
     r.base += Number(c.base);
     r.valor += Number(c.valor);
     if (c.estado === "causada") {
@@ -84,10 +89,17 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
     }
     porVendedor.set(k, r);
   }
+  for (const c of deOtrosMeses) {
+    const r = porVendedor.get(c.vendedor_id ?? "—");
+    if (!r?.pendientes.length) continue; // sin nada por pagar este mes, el descuento sigue esperando
+    r.pendientes.push(c.id);
+    r.pendiente += Number(c.valor);
+    r.arrastre += Number(c.valor);
+  }
   const resumen = [...porVendedor.values()].sort((a, b) => b.valor - a.valor);
 
   const tarjetas = [
-    { t: "Causadas en el mes", v: pesos(suma(lista)), d: `${lista.length} orden(es) entregadas` },
+    { t: "Causadas en el mes", v: pesos(suma(lista)), d: `${lista.filter((c) => !c.devolucion_id).length} orden(es) entregadas, menos devoluciones` },
     { t: "Pendientes de pago", v: pesos(suma(pendientes)), d: `${pendientes.length} comisión(es)` },
     { t: "Pagadas", v: pesos(suma(pagadas)), d: `${pagadas.length} comisión(es)` },
     { t: "Proyectadas", v: pesos(totalProyectado), d: `${proyectadas.length} orden(es) por entregar` },
@@ -97,7 +109,7 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
     <>
       <Encabezado
         titulo="Comisiones"
-        descripcion="Se causan cuando la orden se entrega, con el porcentaje de comisión de cada producto al momento de la venta."
+        descripcion="Se causan cuando la orden se entrega, con el porcentaje de cada producto al momento de la venta. Si el cliente devuelve, se descuenta lo devuelto."
         acciones={
           <form className="flex gap-2">
             <Selector name="mes" defaultValue={mes}>
@@ -148,10 +160,14 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
                       <Td className="text-right tabular-nums">{r.ordenes}</Td>
                       <Td className="text-right tabular-nums">{pesos(r.base)}</Td>
                       <Td className="text-right font-semibold tabular-nums">{pesos(r.valor)}</Td>
-                      <Td className="text-right tabular-nums">{r.pendiente ? pesos(r.pendiente) : "—"}</Td>
+                      <Td className="text-right tabular-nums">
+                        {r.pendiente ? pesos(r.pendiente) : "—"}
+                        {r.arrastre < 0 && <span className="block text-xs text-texto-tenue">incluye {pesos(r.arrastre)} de otros meses</span>}
+                      </Td>
                       {liquida && (
                         <Td className="text-right">
-                          {r.pendientes.length > 0 && <BotonLiquidar ids={r.pendientes} texto={`${r.nombre}, ${pesos(r.pendiente)}`} />}
+                          {r.pendientes.length > 0 && r.pendiente < 0 && <span className="text-xs text-texto-tenue">Se resta en la siguiente liquidación</span>}
+                          {r.pendientes.length > 0 && r.pendiente >= 0 && <BotonLiquidar ids={r.pendientes} texto={`${r.nombre}, ${pesos(r.pendiente)}`} />}
                         </Td>
                       )}
                     </tr>
@@ -187,6 +203,11 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
                           {codigoOrden(c.ordenes.numero)}
                         </Link>
                       )}
+                      {c.devolucion_id && (
+                        <Link href={`/devoluciones/${c.devolucion_id}`} className="block whitespace-nowrap text-xs text-texto-tenue hover:underline">
+                          Descuento por {c.devoluciones ? codigoDevolucion(c.devoluciones.numero) : "devolución"}
+                        </Link>
+                      )}
                     </Td>
                     <Td>{c.ordenes?.clientes?.nombre ?? "—"}</Td>
                     {equipo && <Td>{c.vendedor?.nombre_completo ?? "—"}</Td>}
@@ -195,9 +216,11 @@ export default async function Comisiones({ searchParams }: PageProps<"/comisione
                     <Td className="text-right font-semibold tabular-nums">{pesos(c.valor)}</Td>
                     <Td>
                       {c.estado === "pagada" ? (
-                        <Etiqueta tono="exito">Pagada {fecha(c.pagada_en, false)}</Etiqueta>
+                        <Etiqueta tono="exito">
+                          {c.devolucion_id ? "Descontada" : "Pagada"} {fecha(c.pagada_en, false)}
+                        </Etiqueta>
                       ) : (
-                        <Etiqueta tono="alerta">Por pagar</Etiqueta>
+                        <Etiqueta tono="alerta">{c.devolucion_id ? "Por descontar" : "Por pagar"}</Etiqueta>
                       )}
                     </Td>
                   </tr>
