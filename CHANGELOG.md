@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.10.1] - 2026-12-24
+
+### Agregado
+- Inicio de logística: la tarjeta Devoluciones muestra «KO F» con el número de solicitudes de KO de fábrica por validar con el fabricante, y lleva a KO por resolver.
+
 ## [1.10.0] - 2026-12-23
 
 ### Agregado
