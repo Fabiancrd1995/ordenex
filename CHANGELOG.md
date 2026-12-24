@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.10.0] - 2026-12-23
+
+### Agregado
+- Pedidos no recibidos: si el cliente rechaza el pedido en la entrega, logística lo marca «No recibida» con el motivo. No cuenta como venta ni genera comisión.
+- Órdenes de devolución (DEV-000001) después de la entrega, de todo el pedido o de una parte: las solicita el vendedor y las aprueba el coordinador o el administrador. El plazo se configura en Empresa (30 días al inicio).
+- Reacondicionamiento: logística revisa cada unidad y solo lo que está en buen estado sube al inventario. Lo dañado por el cliente vuelve a él y el cobro sigue.
+- Productos KO, dañados de fábrica o en el transporte: quedan fuera del stock hasta que se repongan o se registren como pérdida. Al cliente siempre se le responde.
+- Reportes y Excel: devoluciones, ventas netas, motivos y una hoja «Devoluciones». Avisos en la campana para cada paso.
+
+### Cambiado
+- La comisión se descuenta por lo devuelto en el mes en que se cierra la devolución; si ya estaba pagada, se resta en la siguiente liquidación. La meta del mes usa ventas netas.
+- Requiere ejecutar `supabase/007_devoluciones.sql` antes de publicar.
+
 ## [1.9.0] - 2026-12-23
 
 ### Agregado

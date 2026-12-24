@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ChevronRight, ClipboardCheck, PackageSearch, Plus, Truck, UserPlus, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, ClipboardCheck, PackageSearch, Plus, Truck, Undo2, UserPlus, Users } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { ESTADOS_ORDEN, ZONA, codigoOrden, fecha, pesos } from "@/lib/formato";
@@ -95,7 +95,7 @@ export default async function Inicio() {
       ? supabase.from("ordenes").select(columnas).in("estado", ["confirmada", "en_preparacion"]).order("confirmada_en", { ascending: true }).limit(6)
       : nada;
 
-  const [reporte, diasAnterior, resOrdenes, porAprobar, nuevos, sinAsignar, cola, productos, usuarios, grupo] = await Promise.all([
+  const [reporte, diasAnterior, resOrdenes, porAprobar, nuevos, sinAsignar, cola, productos, usuarios, grupo, devPorAprobar, devLogistica] = await Promise.all([
     veReportes ? cargarReporte(sesion, { desde: mes.desde, hasta: mes.hasta }) : null,
     veReportes ? ventasPorDia(sesion, mesAnterior) : [],
     consultaOrdenes,
@@ -106,6 +106,10 @@ export default async function Inicio() {
     veInventario ? supabase.from("productos").select("id, sku, nombre, stock, stock_minimo").eq("activo", true).eq("tipo", "bien").order("stock").order("nombre") : nada,
     veUsuarios ? supabase.from("perfiles").select("roles(codigo)").eq("activo", true) : nada,
     sesion.grupoId ? supabase.from("grupos").select("nombre").eq("id", sesion.grupoId).maybeSingle() : nada,
+    tiene(sesion, "devoluciones.aprobar") ? supabase.from("devoluciones").select("id", { count: "exact", head: true }).eq("estado", "solicitada") : nada,
+    tiene(sesion, "devoluciones.revisar")
+      ? supabase.from("devoluciones").select("id", { count: "exact", head: true }).or("estado.in.(aprobada,en_revision),regreso.eq.pendiente")
+      : nada,
   ]);
 
   const ordenes = (resOrdenes.data ?? []) as unknown as Orden[];
@@ -130,6 +134,8 @@ export default async function Inicio() {
       href: "/ordenes?estado=pendiente_aprobacion",
       icono: ClipboardCheck,
     },
+    { n: devPorAprobar.count ?? 0, texto: "Devoluciones por aprobar", href: "/devoluciones?ver=solicitada", icono: Undo2 },
+    { n: devLogistica.count ?? 0, texto: "Devoluciones por recibir o revisar", href: "/devoluciones", icono: Undo2 },
     { n: sinAsignar.count ?? 0, texto: "Prospectos sin vendedor", href: "/prospectos?vendedor=sin", icono: Users },
     { n: nuevos.count ?? 0, texto: "Prospectos nuevos por contactar", href: "/prospectos?estado=nuevo", icono: UserPlus },
     { n: enCola("confirmada"), texto: "Órdenes por alistar", href: "/logistica?cola=confirmada", icono: Truck },
@@ -195,7 +201,7 @@ export default async function Inicio() {
       )}
 
       {!veReportes && veLogistica && (
-        <section className="mb-6 grid gap-4 sm:grid-cols-3" aria-label="Cola de logística">
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Cola de logística">
           {[
             { t: "Por alistar", k: "confirmada" },
             { t: "En alistamiento", k: "en_preparacion" },
@@ -206,6 +212,10 @@ export default async function Inicio() {
               <p className="mt-2 text-3xl font-semibold tabular-nums">{enCola(x.k)}</p>
             </Link>
           ))}
+          <Link href="/devoluciones" className="rounded-xl border border-borde bg-superficie p-5 hover:border-borde-fuerte">
+            <p className="text-sm text-texto-suave">Devoluciones</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{devLogistica.count ?? 0}</p>
+          </Link>
         </section>
       )}
 

@@ -22,6 +22,7 @@ const esquema = z.object({
   nit: textoOpcional,
   telefono: textoOpcional,
   direccion: textoOpcional,
+  dias_devolucion: z.coerce.number("Escribe el plazo para devolver").int("El plazo debe ser en días enteros").min(1, "El plazo mínimo es 1 día").max(365, "El plazo máximo es 365 días"),
 });
 
 export async function guardarEmpresa(_: EstadoEmpresa, f: FormData): Promise<EstadoEmpresa> {
@@ -33,6 +34,7 @@ export async function guardarEmpresa(_: EstadoEmpresa, f: FormData): Promise<Est
       nit: f.get("nit") ?? "",
       telefono: f.get("telefono") ?? "",
       direccion: f.get("direccion") ?? "",
+      dias_devolucion: f.get("dias_devolucion"),
     });
     if (!r.success) return { error: primerError(r.error) };
     const supabase = await crearClienteServidor();

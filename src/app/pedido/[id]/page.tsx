@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BadgeCheck, Check, Clock, SearchX, XCircle } from "lucide-react";
+import { BadgeCheck, Check, Clock, PackageX, SearchX, XCircle } from "lucide-react";
 import { obtenerEmpresa } from "@/lib/empresa";
 import { ZONA, codigoOrden, pesos } from "@/lib/formato";
 import { consultarPedido, estiloDocumento, type PedidoPublico } from "@/lib/pedido-publico";
@@ -49,6 +49,8 @@ function pasosDe(p: PedidoPublico) {
 const AVISOS: Record<string, { texto: string; clase: string; icono: typeof Check }> = {
   cancelada: { texto: "Este pedido fue cancelado", clase: "tinte-peligro text-peligro border-peligro/30", icono: XCircle },
   rechazada: { texto: "Este pedido no fue aprobado", clase: "tinte-peligro text-peligro border-peligro/30", icono: XCircle },
+  no_recibida: { texto: "No se pudo entregar este pedido", clase: "tinte-alerta text-alerta border-alerta/30", icono: PackageX },
+  devuelta: { texto: "Este pedido fue devuelto", clase: "tinte-alerta text-alerta border-alerta/30", icono: PackageX },
   pendiente_aprobacion: { texto: "Pedido pendiente de confirmación", clase: "tinte-alerta text-alerta border-alerta/30", icono: Clock },
 };
 const AUTENTICO = { texto: "Comprobante auténtico", clase: "tinte-exito text-exito border-exito/30", icono: BadgeCheck };

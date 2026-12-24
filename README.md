@@ -44,7 +44,7 @@ Requisitos: Node.js 22 o superior y un proyecto de Supabase.
 
 1. Instalar dependencias: `npm install`
 2. Copiar `.env.example` a `.env.local` y completar la URL y las claves del proyecto Supabase, `ADMIN_CLAVE` y `DEMO_CLAVE`.
-3. En Supabase → **SQL Editor**, ejecutar en orden: `supabase/schema.sql`, `supabase/002_comercial.sql`, `supabase/003_ajuste_rls.sql`, `supabase/004_fase3.sql`, `supabase/005_apariencia.sql` y `supabase/006_busqueda_notificaciones.sql`.
+3. En Supabase → **SQL Editor**, ejecutar en orden: `supabase/schema.sql`, `supabase/002_comercial.sql`, `supabase/003_ajuste_rls.sql`, `supabase/004_fase3.sql`, `supabase/005_apariencia.sql`, `supabase/006_busqueda_notificaciones.sql` y `supabase/007_devoluciones.sql`.
 4. En Supabase → **Authentication → Sign In / Providers**, desactivar *Allow new users to sign up* (solo el administrador crea cuentas).
 5. Crear el administrador: `npm run crear-admin`
 6. (Opcional) Cargar datos de demostración: `npm run sembrar-demo` y luego `npm run sembrar-comercial`

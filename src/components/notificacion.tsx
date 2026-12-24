@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { Ban, Bell, CircleCheck, CircleX, ClipboardCheck, PackageSearch, PackageCheck, Tags, Truck, UserRoundPlus } from "lucide-react";
+import { Ban, Bell, CircleCheck, CircleX, ClipboardCheck, PackageSearch, PackageCheck, PackageOpen, PackageX, Tags, Truck, Undo2, UserRoundPlus } from "lucide-react";
 import type { Notificacion } from "@/lib/notificaciones";
 import { mostrarAviso } from "@/components/avisos";
 import { cx } from "@/components/ui";
@@ -57,6 +57,12 @@ const ASPECTO: Record<string, [typeof Bell, string]> = {
   orden_despachada: [Truck, "bg-info/15 text-info"],
   orden_entregada: [PackageCheck, "bg-exito/15 text-exito"],
   orden_cancelada: [Ban, "bg-peligro/15 text-peligro"],
+  orden_no_recibida: [PackageX, "bg-alerta/15 text-alerta"],
+  devolucion_solicitada: [Undo2, "bg-alerta/15 text-alerta"],
+  devolucion_aprobada: [CircleCheck, "bg-exito/15 text-exito"],
+  devolucion_negada: [CircleX, "bg-peligro/15 text-peligro"],
+  devolucion_por_recibir: [PackageOpen, "bg-primario/15 text-primario-claro"],
+  devolucion_revisada: [Undo2, "bg-violeta/15 text-violeta-claro"],
   poco_stock: [PackageSearch, "bg-peligro/15 text-peligro"],
   prospecto_asignado: [UserRoundPlus, "bg-violeta/15 text-violeta-claro"],
 };

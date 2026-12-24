@@ -47,6 +47,12 @@ export const MENU: SeccionMenu[] = [
     titulo: "Operación",
     items: [
       { href: "/logistica", etiqueta: "Logística", icono: "logistica", permisos: ["logistica.ver"] },
+      {
+        href: "/devoluciones",
+        etiqueta: "Devoluciones",
+        icono: "devoluciones",
+        permisos: ["ordenes.ver_propias", "ordenes.ver_grupo", "ordenes.ver_todas", "logistica.ver"],
+      },
       { href: "/productos", etiqueta: "Productos e inventario", icono: "productos", permisos: ["productos.ver"] },
     ],
   },

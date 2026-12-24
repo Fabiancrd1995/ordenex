@@ -37,7 +37,7 @@ type Orden = {
 const COLAS = [
   { k: "confirmada", t: "Por alistar", ayuda: "Órdenes confirmadas que esperan alistamiento." },
   { k: "en_preparacion", t: "En alistamiento", ayuda: "Se están empacando; despáchalas con transportadora y guía." },
-  { k: "despachada", t: "En camino", ayuda: "Despachadas; marca la entrega cuando el cliente reciba." },
+  { k: "despachada", t: "En camino", ayuda: "Despachadas; marca si el cliente la recibió o no." },
   { k: "entregada", t: "Entregadas", ayuda: "Entregas de los últimos 30 días." },
 ] as const;
 
@@ -49,18 +49,22 @@ export default async function Logistica({ searchParams }: PageProps<"/logistica"
 
   const supabase = await crearClienteServidor();
   const hace30 = inicioDia(sumarDias(hoyLocal(), -30));
-  const { data } = await supabase
-    .from("ordenes")
-    .select(
-      `id, numero, estado, requiere_envio, notas, direccion_envio, ciudad_envio, transportadora, guia, recibido_por,
-       confirmada_en, preparacion_en, despachada_en, entregada_en,
-       clientes(nombre, telefono), vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo),
-       orden_items(id, descripcion, tipo, cantidad, productos(sku))`,
-    )
-    .in("estado", ["confirmada", "en_preparacion", "despachada", "entregada"])
-    .or(`estado.neq.entregada,entregada_en.gte.${hace30}`)
-    .order("confirmada_en", { ascending: true })
-    .limit(400);
+  const [{ data }, devoluciones] = await Promise.all([
+    supabase
+      .from("ordenes")
+      .select(
+        `id, numero, estado, requiere_envio, notas, direccion_envio, ciudad_envio, transportadora, guia, recibido_por,
+         confirmada_en, preparacion_en, despachada_en, entregada_en,
+         clientes(nombre, telefono), vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo),
+         orden_items(id, descripcion, tipo, cantidad, productos(sku))`,
+      )
+      .in("estado", ["confirmada", "en_preparacion", "despachada", "entregada"])
+      .or(`estado.neq.entregada,entregada_en.gte.${hace30}`)
+      .order("confirmada_en", { ascending: true })
+      .limit(400),
+    // Lo que le toca a logística: recibir, revisar o regresar al cliente
+    supabase.from("devoluciones").select("id", { count: "exact", head: true }).or("estado.in.(aprobada,en_revision),regreso.eq.pendiente"),
+  ]);
   const todas = (data ?? []) as unknown as Orden[];
   const conteo = (k: string) => todas.filter((o) => o.estado === k).length;
   let filas = todas.filter((o) => o.estado === cola.k);
@@ -72,7 +76,7 @@ export default async function Logistica({ searchParams }: PageProps<"/logistica"
     <>
       <Encabezado titulo="Logística" descripcion="Recibe, alista, despacha y entrega las órdenes confirmadas." />
 
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {COLAS.map((c) => (
           <Link
             key={c.k}
@@ -86,6 +90,10 @@ export default async function Logistica({ searchParams }: PageProps<"/logistica"
             <div className="mt-1 text-2xl font-semibold tabular-nums text-texto">{conteo(c.k)}</div>
           </Link>
         ))}
+        <Link href="/devoluciones" className="rounded-xl border border-borde bg-superficie px-4 py-3 transition hover:border-borde-fuerte">
+          <div className="text-xs uppercase tracking-wide text-texto-suave">Devoluciones</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-texto">{devoluciones.count ?? 0}</div>
+        </Link>
       </div>
       <p className="mb-4 text-sm text-texto-suave">{cola.ayuda}</p>
 
