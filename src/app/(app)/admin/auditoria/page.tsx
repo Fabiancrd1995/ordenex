@@ -39,6 +39,15 @@ const ACCIONES: Record<string, { texto: string; tono: "neutro" | "primario" | "e
   recibir_devolucion: { texto: "Recibir devolución", tono: "primario" },
   revisar_devolucion: { texto: "Revisar devolución", tono: "primario" },
   regresar_devolucion: { texto: "Regresar al cliente", tono: "primario" },
+  solicitar_cambio: { texto: "Solicitar cambio", tono: "alerta" },
+  aprobar_cambio: { texto: "Aprobar cambio", tono: "violeta" },
+  negar_cambio: { texto: "Negar cambio", tono: "peligro" },
+  anular_cambio: { texto: "Anular cambio", tono: "neutro" },
+  decidir_cambio: { texto: "Decisión del cliente", tono: "primario" },
+  registrar_pago_cambio: { texto: "Registrar pago de cambio", tono: "primario" },
+  confirmar_pago_cambio: { texto: "Confirmar pago de cambio", tono: "exito" },
+  rechazar_pago_cambio: { texto: "Rechazar pago de cambio", tono: "peligro" },
+  enviar_saldo_cambio: { texto: "Enviar dinero al cliente", tono: "exito" },
   cerrar_ko: { texto: "Cerrar KO", tono: "primario" },
 };
 

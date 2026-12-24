@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico ([SemVer](https://semver.org/lang/es/)).
 
+## [1.11.0] - 2026-12-24
+
+### Agregado
+- Cambios de producto (CAM-000001): el cliente devuelve un producto y se lleva otro en un solo trámite, con una devolución y una orden nueva unidas por un único saldo. El producto nuevo queda reservado y solo se envía si lo devuelto pasa el reacondicionamiento.
+- Si la revisión cambia el saldo, el vendedor registra lo que decide el cliente: seguir con el cambio, dejarlo como devolución o cancelar y dejar todo como estaba.
+- El saldo a favor de la empresa se paga y se confirma antes del envío; el saldo a favor del cliente se envía cuando recibe el producto nuevo. Avisos en la campana para cada paso.
+- Descuento por cantidad: las campañas pueden pedir un mínimo de unidades. Si el cliente devuelve y conserva menos, lo que conserva se cobra a precio normal. Lo que llegó mal de fábrica o del transporte no le quita el descuento.
+- Tarjeta desplegable «¿Cómo se calculó?» en devoluciones y cambios, con la cuenta paso a paso para explicarla al cliente.
+- Empresa: días que dura la reserva del producto nuevo (8 al inicio).
+
+### Cambiado
+- En un cambio no se aplican descuentos ni campañas. Si se repone el mismo producto por una falla que no es del cliente, conserva el precio que pagó.
+- Requiere ejecutar `supabase/008_cambios.sql` antes de publicar.
+
 ## [1.10.1] - 2026-12-24
 
 ### Agregado

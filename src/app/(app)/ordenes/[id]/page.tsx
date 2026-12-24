@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, FileText, Undo2 } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { diasParaDevolver, porDevolver } from "@/lib/devolucion-orden";
+import { codigoCambio } from "@/lib/cambios";
+import { COLUMNAS_LINEA, COLUMNAS_PREVIA, diasParaDevolver, porDevolver } from "@/lib/devolucion-orden";
 import { estadoDevolucion, referencia, type Devolucion } from "@/lib/devoluciones";
 import { obtenerEmpresa } from "@/lib/empresa";
 import { ESTADOS_ORDEN, codigoOrden, fecha, pesos } from "@/lib/formato";
@@ -20,7 +21,7 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
   const sesion = await exigirPermiso("ordenes.ver_propias", "ordenes.ver_grupo", "ordenes.ver_todas", "logistica.ver");
   const supabase = await crearClienteServidor();
 
-  const [{ data: o }, { data: dev }, empresa] = await Promise.all([
+  const [{ data: o }, { data: dev }, { data: deCambio }, empresa] = await Promise.all([
     supabase
       .from("ordenes")
       .select(
@@ -30,42 +31,35 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
          vendedor:perfiles!ordenes_vendedor_id_fkey(nombre_completo),
          aprobador:perfiles!ordenes_aprobada_por_fkey(nombre_completo),
          grupos(nombre),
-         orden_items(id, descripcion, tipo, cantidad, precio_unitario, descuento_pct, total, productos(sku))`,
+         orden_items(${COLUMNAS_LINEA})`,
       )
       .eq("id", id)
       .maybeSingle(),
     supabase
       .from("devoluciones")
-      .select("id, numero, tipo, estado, regreso, motivo, valor, valor_aceptado, creado_en, cerrada_en, devolucion_items(orden_item_id, cantidad)")
+      .select(`id, numero, tipo, estado, regreso, motivo, valor, valor_aceptado, creado_en, cerrada_en, cambios!devoluciones_cambio_fk(id, numero, estado), ${COLUMNAS_PREVIA}`)
       .eq("orden_id", id)
       .order("creado_en", { ascending: false }),
+    supabase.from("cambios").select("id, numero").eq("orden_nueva_id", id).maybeSingle(), // si esta orden es lo que se lleva en un cambio
     obtenerEmpresa(),
   ]);
   if (!o) notFound();
-  const devoluciones = (dev ?? []) as (Devolucion & {
+  const devoluciones = (dev ?? []) as unknown as (Devolucion & {
     id: string;
     motivo: string;
     valor: number;
     valor_aceptado: number;
     creado_en: string;
     cerrada_en: string | null;
-    devolucion_items: { orden_item_id: number; cantidad: number }[];
+    cambios: { id: string; numero: number; estado: string } | null;
+    devolucion_items: Parameters<typeof porDevolver>[1][number]["devolucion_items"];
   })[];
 
   const cliente = o.clientes as unknown as { id: string; nombre: string; tipo_documento: string; documento: string | null; telefono: string | null; correo: string | null };
   const vendedor = (o.vendedor as unknown as { nombre_completo: string } | null)?.nombre_completo;
   const aprobador = (o.aprobador as unknown as { nombre_completo: string } | null)?.nombre_completo;
   const grupo = (o.grupos as unknown as { nombre: string } | null)?.nombre;
-  const items = (o.orden_items as unknown as {
-    id: number;
-    descripcion: string;
-    tipo: string;
-    cantidad: number;
-    precio_unitario: number;
-    descuento_pct: number;
-    total: number;
-    productos: { sku: string } | null;
-  }[]).sort((a, b) => a.id - b.id);
+  const items = (o.orden_items as unknown as Parameters<typeof porDevolver>[0]).sort((a, b) => a.id - b.id);
 
   const puedeAprobar = o.estado === "pendiente_aprobacion" && tiene(sesion, "ordenes.aprobar_descuento") && (o.vendedor_id !== sesion.id || sesion.rol.codigo === "admin");
   const puedeCancelar =
@@ -91,12 +85,12 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
     o.entregada_en && { id: "e", titulo: "Entregada", texto: [o.recibido_por && `Recibió ${o.recibido_por}`, o.nota_entrega].filter(Boolean).join(" · ") || null, fecha: o.entregada_en, tono: "exito" as const },
     rechazo && { id: "n", titulo: "No recibida", texto: rechazo.motivo, fecha: rechazo.creado_en, tono: "alerta" as const },
     ...devoluciones
-      .filter((d) => d.cerrada_en && d.estado !== "anulada")
+      .filter((d) => d.cerrada_en && d.estado !== "anulada" && d.estado !== "retirada")
       .reverse()
       .map((d) => ({
         id: d.id,
         titulo: d.tipo === "rechazo" ? "Devuelta" : `Devolución ${estadoDevolucion(d).texto.toLowerCase()}`,
-        texto: d.tipo === "rechazo" ? "Logística revisó los productos" : `${referencia(d, o.numero)} · ${pesos(d.valor_aceptado)} por devolver al cliente`,
+        texto: d.tipo === "rechazo" ? "Logística revisó los productos" : `${referencia(d, o.numero)} · ${pesos(d.valor_aceptado)} ${d.cambios && !["devolucion", "cancelado"].includes(d.cambios.estado) ? `reconocidos en el cambio ${codigoCambio(d.cambios.numero)}` : "por devolver al cliente"}`,
         fecha: d.cerrada_en!,
         tono: estadoDevolucion(d).tono,
       })),
@@ -125,6 +119,15 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
         }
       />
 
+      {deCambio && (
+        <p className="mb-6 rounded-lg border border-info/30 bg-info/10 px-4 py-2.5 text-sm text-info">
+          Es el producto nuevo del cambio{" "}
+          <Link href={`/devoluciones/cambios/${deCambio.id}`} className="font-mono underline">
+            {codigoCambio(deCambio.numero)}
+          </Link>
+          .{o.estado === "reservada" && " Está reservado: pasa a logística cuando el cambio pueda seguir."}
+        </p>
+      )}
       {o.estado === "pendiente_aprobacion" && (
         <p className="mb-6 rounded-lg border border-alerta/30 bg-alerta/10 px-4 py-2.5 text-sm text-alerta">
           Esta orden tiene descuentos por encima del tope del vendedor. No descuenta inventario ni pasa a logística hasta ser aprobada.
@@ -161,7 +164,9 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
                     </Td>
                     <Td className="text-right tabular-nums">{i.cantidad}</Td>
                     <Td className="text-right tabular-nums">{pesos(i.precio_unitario)}</Td>
-                    <Td className="text-right tabular-nums">{Number(i.descuento_pct) > 0 ? `${Number(i.descuento_pct)}%` : "—"}</Td>
+                    <Td className="text-right tabular-nums">{Number(i.descuento_pct) > 0 ? `${Number(i.descuento_pct)}%` : "—"}
+                      {i.descuento_desde > 1 && <span className="block whitespace-nowrap text-xs text-texto-tenue">desde {i.descuento_desde} u.</span>}
+                    </Td>
                     <Td className="text-right font-medium tabular-nums">{pesos(i.total)}</Td>
                   </tr>
                 ))}
@@ -241,14 +246,14 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
             </Tarjeta>
           )}
           {(devoluciones.length > 0 || puedeDevolver) && (
-            <Tarjeta titulo="Devoluciones" descripcion={puedeDevolver ? (plazo === 0 ? "Hoy vence el plazo para devolver." : `Quedan ${plazo} de ${empresa.dias_devolucion} días para devolver.`) : undefined}>
+            <Tarjeta titulo="Devoluciones y cambios" descripcion={puedeDevolver ? (plazo === 0 ? "Hoy vence el plazo para devolver." : `Quedan ${plazo} de ${empresa.dias_devolucion} días para devolver.`) : undefined}>
               {devoluciones.length > 0 && (
                 <ul className="-my-1 divide-y divide-borde text-sm">
                   {devoluciones.map((d) => (
                     <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                       <div>
-                        <Link href={`/devoluciones/${d.id}`} className="font-mono text-primario-claro hover:underline">
-                          {d.tipo === "rechazo" ? "Pedido no recibido" : referencia(d, o.numero)}
+                        <Link href={d.cambios ? `/devoluciones/cambios/${d.cambios.id}` : `/devoluciones/${d.id}`} className="font-mono text-primario-claro hover:underline">
+                          {d.cambios ? codigoCambio(d.cambios.numero) : d.tipo === "rechazo" ? "Pedido no recibido" : referencia(d, o.numero)}
                         </Link>
                         <span className="block text-xs text-texto-tenue">{d.motivo}</span>
                       </div>
@@ -258,19 +263,23 @@ export default async function DetalleOrden({ params }: PageProps<"/ordenes/[id]"
                 </ul>
               )}
               {puedeDevolver && (
-                <Link
-                  href={`/devoluciones/nueva?orden=${o.id}`}
-                  className={cx("flex items-center justify-center gap-2 rounded-lg border border-borde-fuerte bg-superficie-3 px-4 py-2 text-sm font-medium hover:bg-borde", devoluciones.length > 0 && "mt-4")}
-                >
-                  <Undo2 className="h-4 w-4" /> Solicitar devolución
-                </Link>
+                <div className={cx("grid gap-2", devoluciones.length > 0 && "mt-4")}>
+                  {[
+                    { href: `/devoluciones/cambios/nuevo?orden=${o.id}`, texto: "Solicitar cambio", icono: ArrowLeftRight },
+                    { href: `/devoluciones/nueva?orden=${o.id}`, texto: "Solicitar devolución", icono: Undo2 },
+                  ].map(({ href, texto, icono: Icono }) => (
+                    <Link key={href} href={href} className="flex items-center justify-center gap-2 rounded-lg border border-borde-fuerte bg-superficie-3 px-4 py-2 text-sm font-medium hover:bg-borde">
+                      <Icono className="h-4 w-4" /> {texto}
+                    </Link>
+                  ))}
+                </div>
               )}
             </Tarjeta>
           )}
           <Tarjeta titulo="Seguimiento">
             <LineaTiempo eventos={eventos} />
           </Tarjeta>
-          {puedeCancelar && <PanelCancelar id={o.id} />}
+          {puedeCancelar && <PanelCancelar id={o.id} deCambio={!!deCambio} />}
         </div>
       </div>
     </>

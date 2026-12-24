@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ChevronRight, ClipboardCheck, PackageSearch, Plus, Truck, Undo2, UserPlus, Users } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, CheckCircle2, ChevronRight, ClipboardCheck, HandCoins, PackageSearch, Plus, Truck, Undo2, UserPlus, Users } from "lucide-react";
 import { exigirPermiso, tiene } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { ESTADOS_ORDEN, ZONA, codigoOrden, fecha, pesos } from "@/lib/formato";
@@ -95,7 +95,7 @@ export default async function Inicio() {
       ? supabase.from("ordenes").select(columnas).in("estado", ["confirmada", "en_preparacion"]).order("confirmada_en", { ascending: true }).limit(6)
       : nada;
 
-  const [reporte, diasAnterior, resOrdenes, porAprobar, nuevos, sinAsignar, cola, productos, usuarios, grupo, devPorAprobar, devLogistica, koFabrica] = await Promise.all([
+  const [reporte, diasAnterior, resOrdenes, porAprobar, nuevos, sinAsignar, cola, productos, usuarios, grupo, devPorAprobar, devLogistica, koFabrica, resCambios] = await Promise.all([
     veReportes ? cargarReporte(sesion, { desde: mes.desde, hasta: mes.hasta }) : null,
     veReportes ? ventasPorDia(sesion, mesAnterior) : [],
     consultaOrdenes,
@@ -106,17 +106,22 @@ export default async function Inicio() {
     veInventario ? supabase.from("productos").select("id, sku, nombre, stock, stock_minimo").eq("activo", true).eq("tipo", "bien").order("stock").order("nombre") : nada,
     veUsuarios ? supabase.from("perfiles").select("roles(codigo)").eq("activo", true) : nada,
     sesion.grupoId ? supabase.from("grupos").select("nombre").eq("id", sesion.grupoId).maybeSingle() : nada,
-    tiene(sesion, "devoluciones.aprobar") ? supabase.from("devoluciones").select("id", { count: "exact", head: true }).eq("estado", "solicitada") : nada,
+    tiene(sesion, "devoluciones.aprobar") ? supabase.from("devoluciones").select("id", { count: "exact", head: true }).eq("estado", "solicitada").is("cambio_id", null) : nada,
     tiene(sesion, "devoluciones.revisar")
       ? supabase.from("devoluciones").select("id", { count: "exact", head: true }).or("estado.in.(aprobada,en_revision),regreso.eq.pendiente")
       : nada,
     tiene(sesion, "devoluciones.revisar")
       ? supabase.from("productos_ko").select("id", { count: "exact", head: true }).eq("tipo", "fabrica").eq("estado", "pendiente")
       : nada,
+    tiene(sesion, "devoluciones.aprobar", "devoluciones.solicitar")
+      ? supabase.from("cambios").select("estado, pago_registrado_en").in("estado", ["solicitado", "por_confirmar", "por_pagar", "por_devolver"]).limit(1000)
+      : nada,
   ]);
 
   const ordenes = (resOrdenes.data ?? []) as unknown as Orden[];
   const enCola = (estado: string) => (cola.data ?? []).filter((o) => o.estado === estado).length;
+  const cambios = resCambios.data ?? [];
+  const apruebaCambios = tiene(sesion, "devoluciones.aprobar");
   const bajos = (productos.data ?? []).filter((p) => p.stock <= p.stock_minimo);
   const equipo = ((usuarios.data ?? []) as unknown as { roles: { codigo: string } | null }[]).map((u) => u.roles?.codigo);
 
@@ -138,6 +143,19 @@ export default async function Inicio() {
       icono: ClipboardCheck,
     },
     { n: devPorAprobar.count ?? 0, texto: "Devoluciones por aprobar", href: "/devoluciones?ver=solicitada", icono: Undo2 },
+    { n: apruebaCambios ? cambios.filter((c) => c.estado === "solicitado").length : 0, texto: "Cambios por aprobar", href: "/devoluciones/cambios", icono: ArrowLeftRight },
+    {
+      n: cambios.filter((c) => c.estado === "por_confirmar" || (c.estado === "por_pagar" && !c.pago_registrado_en)).length,
+      texto: "Cambios esperando al cliente",
+      href: "/devoluciones/cambios",
+      icono: ArrowLeftRight,
+    },
+    {
+      n: apruebaCambios ? cambios.filter((c) => c.estado === "por_devolver" || (c.estado === "por_pagar" && c.pago_registrado_en)).length : 0,
+      texto: "Dinero de cambios por confirmar o enviar",
+      href: "/devoluciones/cambios",
+      icono: HandCoins,
+    },
     { n: devLogistica.count ?? 0, texto: "Devoluciones por recibir o revisar", href: "/devoluciones", icono: Undo2 },
     { n: sinAsignar.count ?? 0, texto: "Prospectos sin vendedor", href: "/prospectos?vendedor=sin", icono: Users },
     { n: nuevos.count ?? 0, texto: "Prospectos nuevos por contactar", href: "/prospectos?estado=nuevo", icono: UserPlus },
@@ -266,7 +284,7 @@ export default async function Inicio() {
               ) : (
                 <ul className="-mx-2 -my-1">
                   {pendientes.map(({ n, texto, href, icono: Icono }) => (
-                    <li key={href}>
+                    <li key={texto}>
                       <Link href={href} className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm hover:bg-superficie-2">
                         <span className="rounded-lg bg-superficie-3 p-2 text-texto-suave">
                           <Icono className="h-4 w-4" />

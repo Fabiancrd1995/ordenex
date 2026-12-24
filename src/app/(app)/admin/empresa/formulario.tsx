@@ -32,8 +32,11 @@ export function FormularioEmpresa({ empresa }: { empresa: Empresa }) {
           <Campo etiqueta="Dirección" className="sm:col-span-2" ayuda="Aparecerá en los comprobantes de las órdenes.">
             <Entrada name="direccion" defaultValue={empresa.direccion ?? ""} />
           </Campo>
-          <Campo etiqueta="Plazo para devolver (días)" className="sm:col-span-2" ayuda="Desde la entrega. Después de ese plazo no se pueden solicitar devoluciones.">
-            <Entrada name="dias_devolucion" type="number" min={1} max={365} defaultValue={empresa.dias_devolucion} required className="block sm:max-w-40" />
+          <Campo etiqueta="Plazo para devolver (días)" ayuda="Desde la entrega. Después no se pueden solicitar devoluciones ni cambios.">
+            <Entrada name="dias_devolucion" type="number" min={1} max={365} defaultValue={empresa.dias_devolucion} required />
+          </Campo>
+          <Campo etiqueta="Reserva en un cambio (días)" ayuda="Desde que se aprueba. Tiempo que se guarda el producto nuevo.">
+            <Entrada name="dias_reserva" type="number" min={1} max={60} defaultValue={empresa.dias_reserva} required />
           </Campo>
           <Campo etiqueta="Logo" ayuda="PNG, JPG, WEBP o SVG. Máximo 2 MB. Ideal cuadrado." className="sm:col-span-2">
             <Entrada

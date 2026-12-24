@@ -39,6 +39,7 @@ const esquemaCampana = z
     alcance: z.enum(["todo", "categoria", "producto"]),
     categoria_id: z.preprocess((v) => (v ? v : null), z.string().uuid().nullable()),
     producto_id: z.preprocess((v) => (v ? v : null), z.string().uuid().nullable()),
+    desde_unidades: z.coerce.number("Escribe desde cuántas unidades").int("Las unidades deben ser enteras").min(1, "El mínimo es 1 unidad").max(10_000),
     descuento_pct: z.coerce.number().gt(0, "El descuento debe ser mayor que 0").max(100),
     inicia: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha de inicio no válida"),
     termina: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha de fin no válida"),
@@ -65,13 +66,14 @@ export async function crearCampana(_: EstadoDescuento, f: FormData): Promise<Est
         categoria_id: d.alcance === "categoria" ? d.categoria_id : null,
         producto_id: d.alcance === "producto" ? d.producto_id : null,
         descuento_pct: d.descuento_pct,
+        desde_unidades: d.desde_unidades,
         inicia: d.inicia,
         termina: d.termina,
       })
       .select("id")
       .single();
     if (error) return { error: error.code === "42501" ? "No puedes crear campañas para ese grupo." : textoError(error) };
-    await registrarAuditoria(sesion.id, "crear_campana", "campana", data.id, { nombre: d.nombre, descuento_pct: d.descuento_pct });
+    await registrarAuditoria(sesion.id, "crear_campana", "campana", data.id, { nombre: d.nombre, descuento_pct: d.descuento_pct, desde_unidades: d.desde_unidades });
     revalidatePath("/descuentos");
     return { ok: "Campaña creada." };
   } catch (e) {

@@ -9,7 +9,8 @@ import { pesos } from "@/lib/formato";
 import { crearOrden } from "../acciones";
 import { BuscadorProducto } from "./buscador-producto";
 
-export type ProductoVenta = { id: string; sku: string; nombre: string; tipo: string; precio: number; stock: number; categoria: string | null; campana: { nombre: string; pct: number } | null };
+export type ProductoVenta = { id: string; sku: string; nombre: string; tipo: string; precio: number; stock: number; categoria: string | null; campanas: Campana[] };
+type Campana = { nombre: string; pct: number; desde: number }; // de mayor a menor descuento
 type Linea = { clave: number; producto_id: string; cantidad: number; descuento_pct: number };
 
 export function EditorOrden({
@@ -45,7 +46,14 @@ export function EditorOrden({
     const bruto = (p?.precio ?? 0) * (l.cantidad || 0);
     const neto = Math.round(bruto * (1 - (l.descuento_pct || 0) / 100) * 100) / 100;
     const sinStock = p?.tipo === "bien" && l.cantidad > p.stock;
-    return { ...l, p, bruto, neto, sinStock, excede: l.descuento_pct > Math.max(tope, p?.campana?.pct ?? 0) };
+    const campana = p?.campanas.find((c) => c.desde <= l.cantidad);
+    // Una mejor a la que llegaría llevando más unidades.
+    const siguiente = p?.campanas.filter((c) => c.desde > l.cantidad && c.pct > (campana?.pct ?? 0)).sort((a, b) => a.desde - b.desde)[0];
+    const limite = Math.max(tope, campana?.pct ?? 0);
+    const excede = l.descuento_pct > limite;
+    // Igual que la base de datos: si varias cubren el descuento, cuenta la que menos unidades exige.
+    const desde = l.descuento_pct > 0 && !excede ? Math.min(...(p?.campanas ?? []).filter((c) => c.desde <= l.cantidad && c.pct >= l.descuento_pct).map((c) => c.desde)) : 1;
+    return { ...l, p, bruto, neto, sinStock, campana, siguiente, limite, excede, desde: Number.isFinite(desde) ? desde : 1 };
   });
   const subtotal = calc.reduce((s, l) => s + l.bruto, 0);
   const total = calc.reduce((s, l) => s + l.neto, 0);
@@ -83,14 +91,20 @@ export function EditorOrden({
                 <td className="px-3 py-2.5">
                   <BuscadorProducto productos={productos} valor={l.producto_id} onElegir={(id) => actualizar(l.clave, { producto_id: id })} />
                   {l.sinStock && <p className="mt-1 text-xs text-peligro">Solo hay {l.p?.stock} en stock.</p>}
-                  {l.p?.campana && !l.excede && (
+                  {l.campana && !l.excede && (
                     <p className="mt-1 text-xs text-exito">
-                      Campaña «{l.p.campana.nombre}»: hasta {l.p.campana.pct}% sin aprobación.
+                      Campaña «{l.campana.nombre}»: hasta {l.campana.pct}% sin aprobación{l.campana.desde > 1 && ` por llevar ${l.campana.desde} o más`}.
                     </p>
                   )}
+                  {l.siguiente && (
+                    <p className="mt-1 text-xs text-info">
+                      Desde {l.siguiente.desde} unidades: hasta {l.siguiente.pct}% con «{l.siguiente.nombre}».
+                    </p>
+                  )}
+                  {l.desde > 1 && <p className="mt-1 text-xs text-texto-tenue">Descuento por cantidad: si devuelve y se queda con menos de {l.desde}, lo pierde.</p>}
                   {l.excede && (
                     <p className="mt-1 text-xs text-alerta">
-                      Supera tu tope de {Math.max(tope, l.p?.campana?.pct ?? 0)}%: requerirá aprobación.
+                      Supera tu tope de {l.limite}%: requerirá aprobación.
                     </p>
                   )}
                 </td>
