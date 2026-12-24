@@ -226,7 +226,7 @@ export default async function Inicio() {
                 href="/devoluciones/ko"
                 title="KO de fábrica por validar con el fabricante"
                 aria-label={`KO de fábrica por validar con el fabricante: ${koFabrica.count}`}
-                className="absolute right-4 top-4 z-10 rounded-md hover:opacity-80"
+                className="absolute bottom-4 right-4 z-10 rounded-md hover:opacity-80"
               >
                 <Etiqueta tono="peligro">
                   KO F <span className="ml-1.5 font-semibold tabular-nums">{koFabrica.count}</span>
