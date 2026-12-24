@@ -143,7 +143,7 @@ export default async function DetalleDevolucion({ params }: PageProps<"/devoluci
                 <tr>
                   <Th>Producto</Th>
                   <Th className="text-right">Cant.</Th>
-                  <Th className="text-right">Valor pagado</Th>
+                  <Th className="text-right">{rechazo ? "Valor" : "Valor pagado"}</Th>
                   {revisada && <Th>Revisión</Th>}
                 </tr>
               </thead>

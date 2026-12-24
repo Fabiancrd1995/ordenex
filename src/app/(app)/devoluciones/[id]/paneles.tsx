@@ -144,7 +144,7 @@ export function PanelRevision({ id, rechazo, items }: { id: string; rechazo: boo
               {faltan(i) === 0 ? (i.cantidad === 1 ? "Listo" : `Listo: ${i.cantidad} unidades`) : i.cantidad === 1 ? "Elige el resultado" : `Faltan ${faltan(i)} de ${i.cantidad}`}
             </span>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className={cx("grid gap-2", rechazo ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
             {opciones.map((r) => {
               const n = de(i)[r.k];
               return (
@@ -157,15 +157,17 @@ export function PanelRevision({ id, rechazo, items }: { id: string; rechazo: boo
                     <span className="block text-xs text-texto-tenue">{r.ayuda}</span>
                   </span>
                   {i.cantidad > 1 && (
-                    <Entrada
-                      type="number"
-                      min={0}
-                      max={i.cantidad}
-                      value={n}
-                      onChange={(e) => cambiar(i, r.k, Number(e.target.value))}
-                      aria-label={`${i.descripcion}: ${r.t}`}
-                      className="w-16 text-right tabular-nums"
-                    />
+                    <span className="w-20 shrink-0">
+                      <Entrada
+                        type="number"
+                        min={0}
+                        max={i.cantidad}
+                        value={n}
+                        onChange={(e) => cambiar(i, r.k, Number(e.target.value))}
+                        aria-label={`${i.descripcion}: ${r.t}`}
+                        className="text-right tabular-nums"
+                      />
+                    </span>
                   )}
                 </label>
               );

@@ -87,7 +87,7 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
       />
 
       <form className="mb-6 flex flex-wrap items-end gap-2">
-        <Selector name="rango" defaultValue={rango.clave} className="w-auto">
+        <Selector name="rango" defaultValue={rango.clave} className="sm:w-auto">
           {rangos().map((x) => (
             <option key={x.clave} value={x.clave}>
               {x.etiqueta}
@@ -95,10 +95,10 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
           ))}
           {rango.clave === "personalizado" && <option value="personalizado">Personalizado</option>}
         </Selector>
-        <Entrada type="date" name="desde" defaultValue={rango.clave === "personalizado" ? rango.desde : ""} className="w-auto" aria-label="Desde" />
-        <Entrada type="date" name="hasta" defaultValue={rango.clave === "personalizado" ? rango.hasta : ""} className="w-auto" aria-label="Hasta" />
+        <Entrada type="date" name="desde" defaultValue={rango.clave === "personalizado" ? rango.desde : ""} className="sm:w-auto" aria-label="Desde" />
+        <Entrada type="date" name="hasta" defaultValue={rango.clave === "personalizado" ? rango.hasta : ""} className="sm:w-auto" aria-label="Hasta" />
         {r.alcance === "global" && (
-          <Selector name="grupo" defaultValue={grupo} className="w-auto">
+          <Selector name="grupo" defaultValue={grupo} className="sm:w-auto">
             <option value="">Todos los grupos</option>
             {(grupos.data ?? []).map((g) => (
               <option key={g.id} value={g.id}>
@@ -108,7 +108,7 @@ export default async function Reportes({ searchParams }: PageProps<"/reportes">)
           </Selector>
         )}
         {r.alcance !== "propio" && (
-          <Selector name="vendedor" defaultValue={vendedor} className="w-auto">
+          <Selector name="vendedor" defaultValue={vendedor} className="sm:w-auto">
             <option value="">Todos los vendedores</option>
             {vendedores.map((v) => (
               <option key={v.id} value={v.id}>

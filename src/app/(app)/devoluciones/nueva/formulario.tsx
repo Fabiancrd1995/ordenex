@@ -32,18 +32,20 @@ export function FormularioDevolucion({ orden, lineas }: { orden: string; lineas:
             {l.disponible === 0 ? (
               <span className="text-sm text-texto-tenue">Ya está en otra devolución</span>
             ) : (
-              <label className="flex items-center gap-2 text-sm text-texto-suave">
+              <label className="flex items-center gap-2 whitespace-nowrap text-sm text-texto-suave">
                 Devuelve
-                <Entrada
-                  type="number"
-                  min={0}
-                  max={l.disponible}
-                  value={cantidades[l.id] ?? 0}
-                  onChange={(e) => setCantidades({ ...cantidades, [l.id]: Math.max(0, Math.min(l.disponible, Math.trunc(Number(e.target.value)) || 0)) })}
-                  aria-label={`Cantidad que devuelve de ${l.descripcion}`}
-                  className="w-20 text-right tabular-nums"
-                />
-                de {l.disponible}
+                <span className="w-20 shrink-0">
+                  <Entrada
+                    type="number"
+                    min={0}
+                    max={l.disponible}
+                    value={cantidades[l.id] ?? 0}
+                    onChange={(e) => setCantidades({ ...cantidades, [l.id]: Math.max(0, Math.min(l.disponible, Math.trunc(Number(e.target.value)) || 0)) })}
+                    aria-label={`Cantidad que devuelve de ${l.descripcion}`}
+                    className="text-right tabular-nums"
+                  />
+                </span>
+                <span className="w-10">de {l.disponible}</span>
               </label>
             )}
           </li>
